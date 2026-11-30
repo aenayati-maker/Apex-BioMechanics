@@ -56,7 +56,7 @@ filters, and rectifies these signals. It then sends them to the Teensy.
 | `c` | Recalibrate (do this at the start and if muscles fatigue) |
 | `r` | Toggle raw ADC counts instead of Serial Plotter data |
 
-Open **Tools → Serial Plotter** to see the signal, thresholds, grip state, and hand position live.
+Open **Tools → Serial Plotter** to see the signal, thresholds, grip state, and the hand position of your hand.
 
 ## Settings you can tune 
 - `OPEN_ANGLE` / `CLOSED_ANGLE` — servo angles for open and closed, set per finger (depending on how you position the motors)
