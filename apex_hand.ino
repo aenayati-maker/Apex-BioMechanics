@@ -13,8 +13,8 @@
 //
 //  WIRING
 //    MyoWare ENV  -> Teensy A0
-//    MyoWare +    -> Teensy 3.3V   (NOT 5V: Teensy 3.6 analog pins are
-//    MyoWare -    -> Teensy GND     not 5V tolerant)
+//    MyoWare +    -> Teensy 3.3V   (NOT 5V: the Teensy 3.2 ADC only
+//    MyoWare -    -> Teensy GND     reads 0-3.3V, so a 5V signal clips)
 //    Servo signals -> pins 2, 3, 4, 5
 //    Servo power  -> separate 5-6V supply (NOT the Teensy). Tie that
 //                    supply's GND to Teensy GND.
@@ -68,7 +68,7 @@ const uint32_t DEBOUNCE_MS   = 30;   // state must hold this long to switch
 // ---------------------------- Motion ---------------------------------
 // Position is a fraction: 0 = fully open, 1 = fully closed.
 // Rate limit keeps fingers from snapping (pinch-point safety) while
-// staying fast: 3.0/s means a full close in ~0.33 s.
+// staying fast: 2.0/s means a full close in ~0.5 s.
 const float MAX_CLOSE_RATE = 2.0;
 
 // Stretch goal: if true, grip closes in proportion to how hard the user
@@ -309,6 +309,9 @@ void loop() {
 
   if (calibrated && now - lastControl >= CONTROL_PERIOD_MS) {
     float dt = (now - lastControl) / 1000.0;
+    // Cap dt so the first step after startup/calibration (which block
+    // for several seconds) can't jump the hand straight to closed
+    if (dt > 0.05) dt = CONTROL_PERIOD_MS / 1000.0;
     lastControl = now;
 
     normSig = normalize(readSmoothed());
@@ -316,7 +319,7 @@ void loop() {
 
     float target;
     if (PROPORTIONAL_MODE) {
-      // Map ON_THRESHOLD..1 to open..closed while active
+      // Map OFF_THRESHOLD..1 to open..closed while active
       target = gripActive
         ? constrain((normSig - OFF_THRESHOLD) / (1.0 - OFF_THRESHOLD), 0.0, 1.0)
         : 0.0;
