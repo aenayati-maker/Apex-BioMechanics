@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apex BioMechanics — Designing a Low-Cost EMG Controlled Prosthetic</title>
+<meta name="description" content="E164 project by APEX Mechanics: a surface-EMG-controlled prosthetic hand that performs a grab, built for under $105.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+/* ---------------------------------------------------------------
+   Palette: light grey with violet accents that match the printed hand
+   --------------------------------------------------------------- */
+:root{
+  --paper:#F4F4F6;      /* light grey page */
+  --blush:#E8E8EC;      /* grey bands and panels */
+  --panel:#FFFFFF;
+  --ink:#24222B;        /* near-black text with a violet cast */
+  --muted:#5F5D6B;
+  --rule:#D6D6DD;
+  --berry:#5B3FCF;      /* links, active grip: the hand's purple */
+  --violet:#6A4FD6;     /* EMG trace */
+  --thresh:#C17A12;     /* threshold lines */
+  --todo-bg:#FFF0B8;
+  --sans:"Archivo",system-ui,sans-serif;
+  --serif:"Newsreader",Georgia,serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:1.5rem}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:1.125rem;line-height:1.65}
+a{color:var(--berry);text-underline-offset:.15em}
+a:focus-visible,button:focus-visible{outline:3px solid var(--violet);outline-offset:3px;border-radius:4px}
+img{max-width:100%;height:auto;display:block}
+
+/* ---------------- Hero ---------------- */
+.hero{background:var(--blush);padding:clamp(2.5rem,6vw,5rem) clamp(1.25rem,5vw,4rem)}
+.hero-grid{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(2rem,5vw,4.5rem);align-items:center}
+.team-line{font-family:var(--sans);font-size:.95rem;color:var(--muted);margin:0 0 1.25rem}
+h1{font-family:var(--sans);font-variation-settings:"wdth" 70;font-weight:800;font-size:clamp(2.6rem,6vw,4.8rem);line-height:.95;letter-spacing:-.01em;margin:0 0 1.5rem;color:var(--ink)}
+.lede{font-size:1.2rem;max-width:36ch;margin:0 0 2rem}
+.hero-links{display:flex;flex-wrap:wrap;gap:.75rem;font-family:var(--sans)}
+.btn{display:inline-block;padding:.7rem 1.15rem;border-radius:6px;font-weight:600;font-size:.98rem;text-decoration:none}
+.btn-solid{background:var(--ink);color:#fff}
+.btn-line{border:1.5px solid var(--ink);color:var(--ink)}
+.hero-photo img{width:100%;border-radius:14px;box-shadow:0 18px 40px -24px rgba(36,34,43,.45)}
+.hero-photo figcaption{margin-top:.7rem}
+
+/* ---------------- Layout ---------------- */
+.layout{max-width:1180px;margin:0 auto;padding:clamp(2.5rem,5vw,4rem) clamp(1.25rem,5vw,4rem);display:grid;grid-template-columns:200px minmax(0,1fr);gap:clamp(2rem,5vw,4.5rem)}
+nav.toc{position:sticky;top:1.5rem;align-self:start;font-family:var(--sans);font-size:.95rem}
+nav.toc ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--rule)}
+nav.toc a{display:block;padding:.35rem 0 .35rem 1rem;margin-left:-2px;border-left:2px solid transparent;color:var(--muted);text-decoration:none}
+nav.toc a:hover{color:var(--ink)}
+nav.toc a.active{color:var(--ink);border-left-color:var(--berry);font-weight:600}
+main{max-width:46rem}
+section{padding-bottom:3.5rem;margin-bottom:3.5rem;border-bottom:1px solid var(--rule)}
+section:last-of-type{border-bottom:0}
+h2{font-family:var(--sans);font-variation-settings:"wdth" 75;font-weight:800;font-size:clamp(2rem,4vw,2.75rem);line-height:1.05;margin:0 0 1.25rem}
+h3{font-family:var(--sans);font-weight:700;font-size:1.2rem;margin:2.25rem 0 .6rem}
+p{margin:0 0 1.1rem}
+.objective{font-size:1.3rem;line-height:1.5;border-left:4px solid var(--berry);padding-left:1.25rem;margin:1.5rem 0}
+sup.cite a{font-family:var(--sans);font-size:.72em;text-decoration:none;font-weight:600}
+
+/* Figures */
+figure{margin:2rem 0}
+figure img{border-radius:8px;border:1px solid var(--rule);background:#fff}
+figcaption{font-family:var(--sans);font-size:.88rem;color:var(--muted);margin-top:.6rem;line-height:1.45}
+.ph{aspect-ratio:16/9;border:2px dashed #B9B9C4;border-radius:8px;display:grid;place-items:center;text-align:center;padding:1rem;font-family:var(--sans);font-size:.95rem;color:var(--muted);background:repeating-linear-gradient(135deg,#ECECF0 0 12px,#F6F6F8 12px 24px)}
+.video{width:100%;height:auto;border:0;border-radius:8px;background:#000;display:block}
+
+/* Interactive control demo */
+.scope{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:1rem 1rem .9rem;margin:1.5rem 0}
+.hero-scope{margin:0;box-shadow:0 18px 40px -28px rgba(36,34,43,.45)}
+.scope-top{display:flex;justify-content:space-between;align-items:center;gap:1rem;font-family:var(--sans);font-size:.9rem;color:var(--muted);margin-bottom:.5rem}
+.state{font-weight:700;padding:.2rem .6rem;border-radius:99px;background:var(--blush);color:var(--ink);transition:background .15s}
+.state.on{background:var(--berry);color:#fff}
+.scope-body{display:grid;grid-template-columns:1fr 170px;gap:.75rem;align-items:center}
+canvas{width:100%;height:210px;display:block}
+.hand svg{width:100%;height:auto;display:block}
+.flex-btn{margin-top:.8rem;width:100%;font-family:var(--sans);font-size:1rem;font-weight:700;padding:.8rem;border:0;border-radius:6px;background:var(--ink);color:#fff;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none}
+.flex-btn[aria-pressed="true"]{background:var(--berry)}
+.scope-note{font-family:var(--sans);font-size:.82rem;color:var(--muted);margin:.6rem 0 0}
+
+/* Signal chain */
+.chain{list-style:none;padding:0;margin:1.5rem 0;counter-reset:step}
+.chain li{counter-increment:step;position:relative;padding:0 0 1.3rem 3.25rem}
+.chain li::before{content:counter(step);position:absolute;left:0;top:.05rem;width:2.1rem;height:2.1rem;border-radius:50%;background:var(--berry);color:#fff;font-family:var(--sans);font-weight:700;font-size:.95rem;display:grid;place-items:center}
+.chain li::after{content:"";position:absolute;left:1.02rem;top:2.3rem;bottom:.2rem;width:2px;background:var(--rule)}
+.chain li:last-child::after{display:none}
+.chain b{font-family:var(--sans)}
+
+/* Tables */
+.table-wrap{overflow-x:auto;margin:1.5rem 0}
+table{border-collapse:collapse;width:100%;font-family:var(--sans);font-size:.95rem;background:var(--panel)}
+th,td{text-align:left;padding:.6rem .8rem;border-bottom:1px solid var(--rule);vertical-align:top}
+th{background:var(--blush);font-weight:700}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tfoot td{font-weight:700;border-bottom:0}
+
+.callout{background:var(--blush);border-radius:8px;padding:1.1rem 1.3rem;margin:1.5rem 0;font-size:1.02rem}
+.callout strong{font-family:var(--sans)}
+
+/* Fill-in markers for the team (delete the class once filled) */
+.todo{background:var(--todo-bg);border-radius:3px;padding:0 .25rem;font-family:var(--sans);font-size:.92em;font-weight:600;color:#6B4E00}
+
+/* References */
+ol.refs{font-size:.95rem;line-height:1.5;padding-left:2.4rem;overflow-wrap:anywhere}
+ol.refs li{margin-bottom:.6rem}
+ol.refs li:target{background:var(--todo-bg)}
+
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem;margin-top:1.25rem}
+.member{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:1rem 1.1rem;font-family:var(--sans)}
+.member b{display:block;font-size:1.05rem;margin-bottom:.25rem}
+.member span{font-size:.9rem;color:var(--muted)}
+
+footer{background:var(--blush);color:var(--muted);font-family:var(--sans);font-size:.9rem;padding:2rem clamp(1.25rem,5vw,4rem)}
+footer div{max-width:1180px;margin:0 auto}
+
+@media (max-width:900px){
+  .hero-grid{grid-template-columns:1fr}
+  .layout{grid-template-columns:1fr}
+  nav.toc{display:none}
+}
+@media (max-width:480px){
+  .scope-body{grid-template-columns:1fr 110px}
+  canvas{height:170px}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-grid">
+    <div>
+      <p class="team-line">E164 final project · APEX Mechanics: Dylan Adili, Amy Enayati, Alex Bilello</p>
+      <h1>Designing a low-cost EMG controlled prosthetic</h1>
+      <p class="lede">A prosthetic hand that performs a grab when the user flexes their forearm, built for under $105 and documented so others can build and customize it.</p>
+      <div class="hero-links">
+        <a class="btn btn-solid" href="#methods">How it works</a>
+        <a class="btn btn-line" href="#results">Watch the demo</a>
+        <a class="btn btn-line" href="https://github.com/aenayati-maker/Apex-BioMechanics-">Code on GitHub</a>
+      </div>
+    </div>
+  <div class="scope hero-scope" aria-label="Interactive demo of the control logic">
+    <div class="scope-top">
+      <span>Muscle signal, % of calibrated max</span>
+      <span class="state" id="state" role="status" aria-live="polite">Hand open</span>
+    </div>
+    <div class="scope-body">
+      <canvas id="trace" aria-hidden="true"></canvas>
+      <div class="hand" aria-hidden="true">
+        <svg viewBox="0 0 160 230">
+          <!-- forearm shell -->
+          <path d="M44 172 L116 172 L110 228 L50 228 Z" fill="#4E36B4"/>
+          <rect x="58" y="182" width="44" height="34" rx="6" fill="#3E2A96"/>
+          <!-- thumb (no servo, fixed) -->
+          <g stroke-linecap="round">
+            <line x1="44" y1="150" x2="26" y2="128" stroke="#6A4FD6" stroke-width="17"/>
+            <line x1="26" y1="128" x2="16" y2="108" stroke="#6A4FD6" stroke-width="15"/>
+            <circle cx="26" cy="128" r="5.5" fill="#D9CFFB"/>
+          </g>
+          <!-- palm -->
+          <path d="M36 100 Q36 92 44 92 L118 92 Q126 92 126 100 L124 160 Q122 176 104 176 L56 176 Q38 176 36 160 Z" fill="#6A4FD6"/>
+          <g fill="#E9E2FD">
+            <circle cx="56" cy="114" r="5"/><circle cx="77" cy="112" r="5"/><circle cx="98" cy="112" r="5"/><circle cx="114" cy="116" r="4.5"/>
+            <circle cx="66" cy="136" r="5"/><circle cx="88" cy="134" r="5"/><circle cx="108" cy="138" r="4.5"/>
+            <circle cx="76" cy="156" r="4.5"/><circle cx="98" cy="156" r="4.5"/>
+          </g>
+          <g id="fingers"></g>
+          <text x="80" y="226" text-anchor="middle" fill="#FFFFFF" font-size="9" font-family="Archivo, sans-serif" opacity=".85">4 servo fingers</text>
+        </svg>
+      </div>
+    </div>
+    <button class="flex-btn" id="flexBtn" aria-pressed="false">Hold to flex</button>
+    <p class="scope-note">Simulated muscle signal running the same rules as our firmware: the hand closes above 20%, reopens below 15%, and takes about 0.5 s to fully close.</p>
+  </div>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#problem">Problem and objective</a></li>
+      <li><a href="#biology">Relevant biology</a></li>
+      <li><a href="#prior-work">Prior work</a></li>
+      <li><a href="#methods">Methods</a></li>
+      <li><a href="#testing">Testing and calibration</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#impact">Impact</a></li>
+      <li><a href="#future">Future work</a></li>
+      <li><a href="#build">Build it yourself</a></li>
+      <li><a href="#ai-use">AI use</a></li>
+      <li><a href="#team">Team</a></li>
+      <li><a href="#references">References</a></li>
+    </ol>
+  </nav>
+
+<main>
+
+<!-- ======================= PROBLEM & OBJECTIVE ======================= -->
+<section id="problem">
+  <h2>Problem and objective</h2>
+  <p>Prosthetic devices can cost between $31,890 and $117,440 on average<sup class="cite"><a href="#r9">[9]</a></sup>, which limits their accessibility for many people who need them, especially those without adequate insurance or financial capability. Even the low-cost prosthetics in the market are expensive due to the specialized materials, manufacturing and maintenance cost. This project developed a functional, low-cost prosthetic hand design and published open-source tutorials that enable others to build and customize it using accessible materials and open-source code.</p>
+  <p class="objective">Can a prosthetic hand controlled by a surface EMG from a forearm muscle site perform a grabbing motion (opening and closing of the hand), be built for under $105 in purchased materials, and be documented well enough such that someone with limited experience can build it?</p>
+  <p>To answer this question, we designed a surface-EMG-controlled prosthetic hand that lets a below-elbow amputee select and perform a grab movement, costs under $105 in purchased materials, and can be rebuilt from our published documentation.</p>
+
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Objectives</th><th>Constraints</th></tr></thead>
+    <tbody><tr>
+      <td>
+        Maximize grip strength<br>
+        (Stretch) Maximize the number of grip patterns the user is able to control<br>
+        Maximize comfort for user<br>
+        Minimize signal delay from muscle contraction to prosthetic movement<br>
+        Maximize reproducibility of the build from our published YouTube tutorial
+      </td>
+      <td>
+        Must be under $105 in purchased components<br>
+        Must be safe for users (no exposed pinch points and limited to gel EMG electrodes)<br>
+        Must be sized and designed for adults over 18
+      </td>
+    </tr></tbody>
+  </table>
+  </div>
+
+  <h3>Functions</h3>
+  <ul>
+    <li>Sense muscle activation at one site of the forearm</li>
+    <li>Condition the EMG signal (amplify, filter, rectify)</li>
+    <li>Determine when the muscle is active (compare the signal to a calibrated threshold)</li>
+    <li>Supply power to the sensing, control and actuation components</li>
+    <li>Open and close the hand based on muscle activation signals</li>
+  </ul>
+
+</section>
+
+<!-- ======================= BIOLOGY ======================= -->
+<section id="biology">
+  <h2>Relevant biology</h2>
+  <p>The central nervous system controls human movement. When the brain decides to move a limb, it sends a signal down the spinal cord to a motor neuron, which carries it out to a muscle<sup class="cite"><a href="#r1">[1]</a></sup>. The electrical signal of the motor neuron then causes the muscle fibers to contract and perform the brain's intended movement<sup class="cite"><a href="#r2">[2]</a></sup>. Figure 1 illustrates the process of the brain's signal to the muscles.</p>
+
+  <figure>
+    <img src="images/motor-pathways.jpg" alt="Diagram of sensory and motor pathways from the hand to the spinal cord and brain, with a lower motor neuron carrying the signal back to the forearm muscles" width="1400" height="863" loading="lazy">
+    <figcaption>Figure 1. The motor pathways from the central nervous system to the hand. A lower motor neuron carries the brain's signal to the forearm and to the muscles of the hand at the neuromuscular junction. This is where the electrical signal triggers the hand to contract. Adapted from OpenStax, <i>Anatomy and Physiology 2e</i>, Figure 12.16<sup class="cite"><a href="#r2">[2]</a></sup>, CC BY-NC-SA 4.0.</figcaption>
+  </figure>
+
+  <p>The muscles that move the hand and foot are not in the hand or foot themselves. For example, the muscles that bend and straighten the fingers are located in the forearm<sup class="cite"><a href="#r3">[3]</a></sup>. Many people with a below-elbow amputation thus still have the muscles that used to control their missing hand. When amputees try to move their missing limb, the remaining muscles in their residual limb produce electrical activity<sup class="cite"><a href="#r4">[4]</a></sup>. In a study of 76 upper-limb amputees, three quarters could voluntarily perform at least one type of phantom movement, and their muscle activity patterns were clearly different for the different types of movements that they aimed to make<sup class="cite"><a href="#r5">[5]</a></sup>. A muscle controlled prosthetic is thus possible as the user's intention to move their missing limb still produces a signal that can be read and used to drive the prosthetic.</p>
+  <p>In order to use the electrical signals present in muscles to control a prosthetic, those signals must be properly detected. Electromyography (EMG) is the technique used to record these muscular electrical signals. There are two types of EMG signals: surface EMG (sEMG), which are detected using external electrodes, and intramuscular EMG (iEMG), which are detected using internal electrodes placed directly in the muscle tissue. Prosthetics that use sEMGs are less invasive and common in the EMG prosthetic space<sup class="cite"><a href="#r6">[6]</a></sup>. The existing precedent with using sEMGs, the lack of a way to safely implement and test iEMGs, and the objective of keeping the project as a whole cheap and accessible meant that this project focused on and used sEMGs.</p>
+  <p>To detect sEMGs, electrodes are placed in specific places based on what muscle(s) are being examined along with factors like skin thickness<sup class="cite"><a href="#r7">[7]</a></sup>. These electrodes detect the sEMGs, which are then passed through an amplifier, filtered, and converted to a digital signal using sampling<sup class="cite"><a href="#r8">[8]</a></sup>. sEMGs and electrodes allow for noninvasive neural controlled prosthetics utilizing the electrical signals in muscles that are detectable through the skin.</p>
+</section>
+
+<!-- ======================= PRIOR WORK ======================= -->
+<section id="prior-work">
+  <h2>Prior work</h2>
+  <p>A recent analysis estimated that 1.9–2.3 million people were living with limb loss in the U.S. between 2016 and 2019 and projected roughly 5.65 million by 2060<sup class="cite"><a href="#r10">[10]</a></sup>. Worldwide, more than 100 million people need a prosthesis or orthosis, and only about 1 in 10 currently has access to one<sup class="cite"><a href="#r11">[11]</a></sup>.</p>
+
+  <h3>How prostheses are made</h3>
+  <p>A conventional prosthesis is built around a socket custom-fit to a patient's residual limb. A prosthetist evaluates the patient, measures the residual limb, makes a negative mold with casting tape, and fills it with plaster to create a positive mold<sup class="cite"><a href="#r12">[12]</a></sup>. The prosthetist then adds material depending on the socket design. Usually a transparent diagnostic socket is vacuum formed first and fitted so the fit, comfort, and suspension can be adjusted<sup class="cite"><a href="#r13">[13]</a></sup>. The final socket is then made either by lamination, with layers of textile set in resin, or by vacuum forming a thermoplastic<sup class="cite"><a href="#r13">[13]</a></sup>. Finally, a terminal device such as a hand or hook is attached to the socket. These terminal devices can either be body-powered or electric-powered<sup class="cite"><a href="#r14">[14]</a></sup>. Body-powered devices use cables to transfer movement from the chest, shoulder, elbow, or the wrist to the prosthesis<sup class="cite"><a href="#r15">[15]</a></sup>.</p>
+  <p>One of the leading ways of building these prostheses includes using EMG signals to control these terminal devices to give the user more control. For example, myoelectric prostheses use EMG signals from contractions of the residual muscles to control the device<sup class="cite"><a href="#r16">[16]</a></sup>. Examples of these prostheses include the i-limb and i-Digits (Touch Bionics, now Össur), the SensorHand Speed and Michelangelo Hand (Ottobock), the Utah Arm, and bebionic (Ottobock)<sup class="cite"><a href="#r17">[17]</a></sup>. The current bebionic offers 14 selectable grip patterns<sup class="cite"><a href="#r18">[18]</a></sup>.</p>
+
+  <h3>Low-cost EMG hands</h3>
+  <p>Sakib and Islam designed an EMG recording circuit on a PCB and interfaced it with a 3D-printed arm through an Arduino microcontroller for less than 4,000 BDT (about $50)<sup class="cite"><a href="#r19">[19]</a></sup>. An amputee tested the device and was able to control the arm through muscle contraction<sup class="cite"><a href="#r19">[19]</a></sup>. More recently, a student team at UC Irvine built an EMG-controlled hand with five servos and an embedded neural network that classifies three gestures (open, closed, and active closing) with over 90% accuracy, at a total cost under $260<sup class="cite"><a href="#r20">[20]</a></sup>. More broadly, DIY myoelectric hands with servos, sensors, and an Arduino typically cost $100–400<sup class="cite"><a href="#r21">[21]</a></sup>.</p>
+
+  <h3>Building the sensor vs. buying one</h3>
+  <p>Some students have opted to build the EMG sensor circuit themselves instead of buying a sensor board. A high-school research paper describes a complete myoelectric hand signal chain using an instrumentation amplifier combined with active high-pass and low-pass stages into a band-pass filter with an upper cutoff near 300 Hz<sup class="cite"><a href="#r22">[22]</a></sup>. However, this experiment failed due to the noise contained in the raw EMG signals. One lab in The University of Utah's EE 3110 course has students build an EMG-activated circuit from an instrumentation amplifier, an RC high-pass filter to remove DC offset, a precision rectifier, and a low-pass filter that extracts the signal<sup class="cite"><a href="#r23">[23]</a></sup>. Similarly, an open-source student repository documents an INA118-based amplifier followed by band-pass filtering and rectification, with the output read by an Arduino through an external ADC<sup class="cite"><a href="#r24">[24]</a></sup>.</p>
+  <p>Many other student projects use off-the-shelf EMG sensor boards. A commonly used board is the Muscle Sensor V3, which amplifies, filters, and rectifies the muscle signal and outputs a voltage that increases with muscle activity<sup class="cite"><a href="#r25">[25]</a></sup>. One student paper used a muscle sensor board with an Arduino Nano and servos so that their 3D printed bionic arm could open and close a hand<sup class="cite"><a href="#r26">[26]</a></sup>. Another student electronics project used the Muscle Sensor V3 with gel surface electrodes to control a gripper<sup class="cite"><a href="#r27">[27]</a></sup>. Similarly, biomedical engineering students at Hindusthan College of Engineering and Technology built a low-cost bionic arm from an Arduino, an EMG sensor, and servo motors, using threshold values to open and close the fingers and pick up objects<sup class="cite"><a href="#r28">[28]</a></sup>.</p>
+</section>
+
+<!-- ======================= METHODS ======================= -->
+<section id="methods">
+  <h2>Engineering analysis and methods</h2>
+  <p>Because student-built amplifier circuits in <a href="#r22">[22]</a>–<a href="#r24">[24]</a> required careful filtering and still struggled with noise, we used a MyoWare 2.0 Muscle Sensor, since the projects in <a href="#r25">[25]</a>–<a href="#r28">[28]</a> reliably produced a usable signal with a similar kit. The MyoWare 2.0 fits within our budget and produces more accurate signals for a grip movement pattern of grabbing. Rather than the Arduino boards used in <a href="#r26">[26]</a> and <a href="#r28">[28]</a>, we used a Teensy 3.2 board, which has a faster processor.</p>
+
+  <h3>Electrical</h3>
+  <p>Electricity starts at the muscles, where the EMG pads pick up small electrical signals. These pads are hooked up through snap-ons to a wire that carries those signals to the sensor. The sensor amplifies and filters the signals from the muscles, and the filtered, amplified signal passes to the Teensy. The Teensy converts it to hand motion (see Software) and sends it out to the motors, which control the hand (see Mechanical).</p>
+
+  <h3>Software</h3>
+  <p>All code is version-controlled and published in the team's <a href="https://github.com/aenayati-maker/Apex-BioMechanics-">GitHub repository</a>. The software needed to read the EMG signals, decide if the user was trying to perform a grabbing movement, and move the servos to that grab movement. As demonstrated in prior work <a href="#r25">[25]</a>–<a href="#r28">[28]</a>, the software needed to sample, smooth, normalize, classify, and actuate these neural signals. The student projects in <a href="#r26">[26]</a> and <a href="#r28">[28]</a> read a Muscle Sensor V3 with an Arduino and compared the signal to a fixed threshold. They then drove servos to open or close the hand.</p>
+  <ol class="chain">
+    <li><b>Sense.</b> Gel electrodes on the forearm pick up muscle signals. The MyoWare 2.0 amplifies, filters, and rectifies them.</li>
+    <li><b>Sample.</b> Since the project runs on a Teensy, all code is written in C++ with Arduino. A hardware timer reads the analog pin (A0) at 1 kHz with 12-bit resolution.</li>
+    <li><b>Smooth.</b> A 100 ms average removes any residual ripple from the sensor.</li>
+    <li><b>Calibrate.</b> The amplitude of the signal changes based on the user and where the sensors and electrodes are placed, so we calibrated the sensor every time. The user relaxes for a few seconds to record a resting baseline, then fully flexes so we can record a maximum, and the signal is normalized to those values<sup class="cite"><a href="#r29">[29]</a></sup>. This avoids the limitations in <a href="#r26">[26]</a> and <a href="#r28">[28]</a>, where the authors used fixed voltages.</li>
+    <li><b>Decide.</b> A control loop determines if the user wants to perform a grip movement: above 20% of their calibrated range the hand closes, and below 15% it opens.</li>
+    <li><b>Actuate.</b> Four servos pull the tendons to close the fingers, rate-limited to a full close in about 0.5 s.</li>
+  </ol>
+
+  <p>The control logic is animated in the demo at the top of this page.</p>
+
+  <h3>Mechanical</h3>
+  <p>The mechanical system is a 3D-printed prosthetic hand with fingers controlled through a cable-driven mechanism. When the motors rotate, the string routed through the finger parts creates tension and bends the finger joints. Elastic cords return the fingers to their relaxed position when the tension is released. We began with an existing open-source hand design from Thingiverse<sup class="cite"><a href="#r37">[37]</a></sup> and modified its dimensions, tendon routing, motor placement, and finger positions in CAD to produce the hand movement patterns.</p>
+  <p>The motors were small plastic SG90 servos scavenged from the stockroom. The tendon force is estimated using <i>F</i> = τ / <i>r</i>, where τ is the motor torque and <i>r</i> is the radius of the motor pulley<sup class="cite"><a href="#r30">[30]</a></sup>. An SG90 is rated at about 1.8 kg·cm (0.18 N·m) of stall torque<sup class="cite"><a href="#r33">[33]</a></sup>, so with a pulley radius of <span class="todo">10 mm</span> each finger's tendon can pull at most about 18 N before friction losses. We tested a prototype of one finger before manufacturing the complete hand to better understand the range of motion, tension forces, and potential failures.</p>
+  <figure>
+    <div class="ph">Figure: CAD model or close-up of the tendon routing</div>
+    <figcaption><span class="todo">Add a CAD screenshot or photo of your tendon routing.</span></figcaption>
+  </figure>
+
+  <h3>Why the control works this way</h3>
+  <p><strong>Calibrating and normalizing.</strong> A fixed threshold in raw sensor counts would work for one user and fail for the next. Normalizing to each user's rest and max makes 20% mean the same effort for everyone. If the max flex is less than 60 counts (about 1.5% of full scale) above rest, calibration repeats, which catches loose or misplaced electrodes.</p>
+  <p><strong>Two thresholds instead of one.</strong> When a user holds a light grip, the signal hovers near the threshold. With a single threshold, noise would make the hand open and close rapidly. The gap between closing (20%) and reopening (15%), plus a 30 ms debounce, means noise smaller than the gap can't flip the hand.</p>
+  <p><strong>Response time.</strong> Each stage of the software adds delay:</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Stage</th><th class="num">Delay</th><th>Reasoning</th></tr></thead>
+    <tbody>
+      <tr><td>100 ms moving average</td><td class="num">~50 ms</td><td>A moving average lags the input by half its window.</td></tr>
+      <tr><td>Debounce</td><td class="num">30 ms</td><td>The new state must hold for 30 ms before switching.</td></tr>
+      <tr><td>Control loop</td><td class="num">≤ 10 ms</td><td>The loop runs every 10 ms (100 Hz).</td></tr>
+    </tbody>
+    <tfoot><tr><td>Predicted delay to first finger motion</td><td class="num">~90 ms</td><td>Plus about 0.5 s to reach a full close.</td></tr></tfoot>
+  </table>
+  </div>
+  <p>Research on myoelectric control generally treats controller delays of about 100–125 ms as the most users tolerate before performance drops<sup class="cite"><a href="#r31">[31]</a></sup>, so the predicted delay is within that range.</p>
+  <p><strong>Power and safety.</strong> Four servos stalling at once can draw well over 1 A, more than a USB port supplies, so the servos run on a separate 5–6 V battery that shares ground with the Teensy. The MyoWare is powered from the Teensy's 3.3 V pin because the Teensy reads only 0–3.3 V. Limiting finger speed keeps fingers from snapping shut, and while electrodes are on someone the laptop runs on battery, unplugged from the wall<sup class="cite"><a href="#r32">[32]</a></sup>.</p>
+
+  <h3>Challenges and how we handled them</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Challenge</th><th>What we did</th></tr></thead>
+    <tbody>
+      <tr><td>EMG signal noise, and variation between people and electrode placements</td><td>Prepared the skin and kept electrode spacing and placement consistent for each trial. Smoothed the signal with a 100 ms average.</td></tr>
+      <tr><td>Muscle fatigue may reduce EMG signals during repeated use</td><td>Tested in short trials with rest periods between them, and recalibrated when the signal changed because of fatigue.</td></tr>
+      <tr><td>Motors might not provide enough torque</td><td>Estimated the tendon force from the motor torque and pulley radius, then tested a single finger before building the full hand.</td></tr>
+      <tr><td>Time and cost constraints</td><td>Reused available components, tested each subunit before integrating the complete device, and prioritized one reliable grip, finishing at $99.98.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ======================= TESTING & CALIBRATION ======================= -->
+<section id="testing">
+  <h2>Testing and calibration</h2>
+  <p>We tested the hand in two ways. Quantitative tests measure whether it does what the objective says: close on flex, open on relax, respond quickly, and hold objects. Qualitative tests capture what the numbers miss: how it feels to use, what went wrong, and why.</p>
+
+  <figure>
+    <video class="video" controls preload="metadata" playsinline poster="images/calibration-poster.jpg">
+      <source src="videos/calibration.mp4" type="video/mp4">
+      Your browser can't play this video. <a href="videos/calibration.mp4">Download it</a> instead.
+    </video>
+    <figcaption>Placing the electrodes on the forearm, then calibrating: relax, then squeeze, while the Teensy prints the readings to the Serial Monitor.</figcaption>
+  </figure>
+
+  <h3>Calibrating the sensor and the hand</h3>
+  <p><strong>Signal calibration (every user, every session).</strong> At startup the firmware records the user's resting level and maximum flex and prints them to the Serial Monitor (<code>CAL: rest = … max = …</code>). We logged these for every session to see how much they vary between people and over time.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Tester</th><th>Session</th><th class="num">Rest (counts)</th><th class="num">Max flex (counts)</th><th class="num">Range</th><th>Passed on first try?</th></tr></thead>
+    <tbody>
+      <tr><td><span class="todo">A</span></td><td>1</td><td class="num"><span class="todo">__</span></td><td class="num"><span class="todo">__</span></td><td class="num"><span class="todo">__</span></td><td><span class="todo">Y/N</span></td></tr>
+      <tr><td><span class="todo">A</span></td><td>2</td><td class="num"><span class="todo">__</span></td><td class="num"><span class="todo">__</span></td><td class="num"><span class="todo">__</span></td><td><span class="todo">Y/N</span></td></tr>
+      <tr><td><span class="todo">B</span></td><td>1</td><td class="num"><span class="todo">__</span></td><td class="num"><span class="todo">__</span></td><td class="num"><span class="todo">__</span></td><td><span class="todo">Y/N</span></td></tr>
+      <tr><td><span class="todo">C</span></td><td>1</td><td class="num"><span class="todo">__</span></td><td class="num"><span class="todo">__</span></td><td class="num"><span class="todo">__</span></td><td><span class="todo">Y/N</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>If the range differs a lot between testers, that is direct evidence that a fixed threshold wouldn't work and that per-user normalization is needed.</p>
+
+  <p><strong>Mechanical calibration (once per build).</strong> We set each servo's open and closed angle on the bench (<code>OPEN_ANGLE</code> / <code>CLOSED_ANGLE</code>) so every finger fully opens and closes without the servo straining at either end.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Finger (pin)</th><th class="num">Open angle</th><th class="num">Closed angle</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><span class="todo">Index</span> (2)</td><td class="num">160°</td><td class="num">0°</td><td><span class="todo">e.g. tendon retied after slipping</span></td></tr>
+      <tr><td><span class="todo">Middle</span> (3)</td><td class="num">0°</td><td class="num">160°</td><td><span class="todo">__</span></td></tr>
+      <tr><td><span class="todo">Ring</span> (4)</td><td class="num">160°</td><td class="num">0°</td><td><span class="todo">__</span></td></tr>
+      <tr><td><span class="todo">Pinky</span> (5)</td><td class="num">0°</td><td class="num">180°</td><td><span class="todo">__</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p><strong>Threshold tuning.</strong> We started at the firmware defaults (close at 20%, reopen at 15%) and watched the Serial Plotter during light, medium, and hard flexes. <span class="todo">Say whether you kept the defaults or changed them, and why.</span></p>
+
+  <h3>Quantitative tests</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Test</th><th>Procedure</th><th>Metric</th></tr></thead>
+    <tbody>
+      <tr><td>Grab accuracy</td><td>Tester flexed and relaxed on a verbal cue, 5 trials per tester (goal: at least 80%).</td><td>% of trials where the hand performed the grab and reopened.</td></tr>
+      <tr><td>False triggers</td><td>Tester sat relaxed for <span class="todo">60 s</span>, then moved the arm and talked without flexing for <span class="todo">60 s</span>.</td><td>Unwanted closes per minute.</td></tr>
+      <tr><td>Response time</td><td>Filmed the forearm and hand in slow motion and counted frames from visible contraction to first finger motion. Cross-checked with the Serial Plotter.</td><td>Delay in ms (vs. ~90 ms predicted).</td></tr>
+      <tr><td>Closing time</td><td>Same video, frames from first motion to full close.</td><td>Time in s (vs. ~0.5 s predicted).</td></tr>
+      <tr><td>Grip</td><td>Placed objects in the hand and tried to hold each for 10 s.</td><td>Objects held out of objects tried.</td></tr>
+      <tr><td>Fatigue</td><td>Repeated the grab test after <span class="todo">5 min</span> of use without recalibrating, then again after recalibrating.</td><td>Change in accuracy before and after recalibration.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Qualitative tests</h3>
+  <p>After the quantitative trials, each tester rated the hand from 1 (strongly disagree) to 5 (strongly agree) and answered open-ended questions. We also recorded every failure we observed and its likely cause.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Statement</th><th class="num">Tester A</th><th class="num">Tester B</th><th class="num">Tester C</th></tr></thead>
+    <tbody>
+      <tr><td>Calibration was easy to follow.</td><td class="num"><span class="todo">_</span></td><td class="num"><span class="todo">_</span></td><td class="num"><span class="todo">_</span></td></tr>
+      <tr><td>The hand did what I intended.</td><td class="num"><span class="todo">_</span></td><td class="num"><span class="todo">_</span></td><td class="num"><span class="todo">_</span></td></tr>
+      <tr><td>The hand responded quickly enough.</td><td class="num"><span class="todo">_</span></td><td class="num"><span class="todo">_</span></td><td class="num"><span class="todo">_</span></td></tr>
+      <tr><td>Controlling it took little effort.</td><td class="num"><span class="todo">_</span></td><td class="num"><span class="todo">_</span></td><td class="num"><span class="todo">_</span></td></tr>
+      <tr><td>The electrodes were comfortable.</td><td class="num"><span class="todo">_</span></td><td class="num"><span class="todo">_</span></td><td class="num"><span class="todo">_</span></td></tr>
+      <tr><td>The finger motion felt safe.</td><td class="num"><span class="todo">_</span></td><td class="num"><span class="todo">_</span></td><td class="num"><span class="todo">_</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p><strong>Open-ended questions:</strong> What was the hardest part of controlling the hand? When did it do something you didn't expect? What would you change first?</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Observed failure</th><th>Likely cause</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td><span class="todo">e.g. hand closed when tester rotated wrist</span></td><td><span class="todo">nearby muscle activity crossing 20%</span></td><td><span class="todo">moved electrodes / raised threshold</span></td></tr>
+      <tr><td><span class="todo">e.g. pinky didn't fully close</span></td><td><span class="todo">tendon slack</span></td><td><span class="todo">retensioned tendon</span></td></tr>
+      <tr><td><span class="todo">__</span></td><td><span class="todo">__</span></td><td><span class="todo">__</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="callout"><strong>Testers:</strong> all testers were team members with intact forearms. Testing was done in short trials with rest periods in between.</div>
+</section>
+
+<!-- ======================= RESULTS ======================= -->
+<section id="results">
+  <h2>Results</h2>
+  <figure>
+    <video class="video" controls preload="metadata" playsinline poster="images/demo-poster.jpg">
+      <source src="videos/demo.mp4" type="video/mp4">
+      Your browser can't play this video. <a href="videos/demo.mp4">Download it</a> instead.
+    </video>
+    <figcaption>Flexing the forearm closes the hand on the bench; relaxing opens it.</figcaption>
+  </figure>
+
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Metric</th><th>Target</th><th>Measured</th></tr></thead>
+    <tbody>
+      <tr><td>Grab performed on command</td><td>≥ 80% of 5 trials</td><td><span class="todo">__ / 5</span></td></tr>
+      <tr><td>False triggers while relaxed</td><td><span class="todo">e.g. 0 per minute</span></td><td><span class="todo">__</span></td></tr>
+      <tr><td>Delay to first motion</td><td>~90 ms predicted</td><td><span class="todo">__ ms</span></td></tr>
+      <tr><td>Time to full close</td><td>~0.5 s</td><td><span class="todo">__ s</span></td></tr>
+      <tr><td>Average user rating (1–5)</td><td><span class="todo">e.g. ≥ 4</span></td><td><span class="todo">__</span></td></tr>
+      <tr><td>Purchased-parts cost</td><td>&lt; $105</td><td>$99.98</td></tr>
+      <tr><td>GitHub Pages site and YouTube video published</td><td>Yes</td><td>Yes</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <figure>
+    <div class="ph">Figure: Serial Plotter capture of a flex/relax cycle</div>
+    <figcaption><span class="todo">Add a screenshot.</span> Normalized signal with the 20% and 15% thresholds, grip state, and hand position during a flex and relax cycle (<em>Tools → Serial Plotter</em>).</figcaption>
+  </figure>
+
+  <div class="callout">To hear more about our design and step-by-step process, feel free to watch our <a href="https://www.youtube.com/"><span class="todo">YouTube videos</span></a>.</div>
+
+  <h3>Budget</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Item</th><th class="num">Cost</th><th class="num">Qty</th><th class="num">Tax</th><th class="num">Shipping</th><th class="num">Total</th></tr></thead>
+    <tbody>
+      <tr><td>Sensor kit (MyoWare 2.0)</td><td class="num">$43.50</td><td class="num">1</td><td class="num">$4.66</td><td class="num">$6.72</td><td class="num">$54.68</td></tr>
+      <tr><td>EMG pads</td><td class="num">$27.50</td><td class="num">1 (50 pcs)</td><td class="num">$2.68</td><td class="num">$13.40</td><td class="num">$41.58</td></tr>
+      <tr><td>Teensy 3.2</td><td colspan="5" class="num">Scavenged (stockroom)</td></tr>
+      <tr><td>SG90 servos</td><td colspan="5" class="num">Scavenged (stockroom)</td></tr>
+      <tr><td>Breadboards, jumper wires, solder, alligator clips</td><td colspan="5" class="num">Scavenged (stockroom)</td></tr>
+      <tr><td>Screws and nuts</td><td colspan="5" class="num">Scavenged (stockroom)</td></tr>
+      <tr><td>3D printer filament, elastic cord</td><td colspan="5" class="num">Scavenged (Makerspace)</td></tr>
+    </tbody>
+    <tfoot><tr><td>Total purchased</td><td colspan="5" class="num">$99.98</td></tr></tfoot>
+  </table>
+  </div>
+  
+  <h3>What we found</h3>
+  <p><span class="todo">Interpret the numbers above in 2–3 paragraphs.</span> Did the hand meet each target? Where did it fail, and why (electrode contact, fatigue, a finger binding, servo strength)? How did measured delay compare with the ~90 ms prediction? Which objects could it hold, and which slipped?</p>
+</section>
+
+<!-- ======================= IMPACT ======================= -->
+<section id="impact">
+  <h2>Impact</h2>
+  <p>Through this project, the student team members gained hands-on experience in biomedical device engineering design, prototyping, testing, market research, human body biomechanics and technical documentation. This project can benefit patients with a more accessible solution for daily life convenience, especially those with financial limitations. The open-source publication of this project benefits other engineers, educators, community services and non-profit organizations, and promotes reproduction or adaptation to different users. Overall, this project serves as a prosthetic design improvement on affordability, accessibility and equity.</p>
+  <p>Cost isn't the only barrier. Mean rejection rates are about 23% for electric prostheses in adults and 35% in children<sup class="cite"><a href="#r34">[34]</a></sup>, for reasons including weight, comfort, and lack of sensory feedback. A cheap, open design lets students, clinicians, and users test changes that target those problems.</p>
+  <p>Our hand also has limits. It has one grip, no socket, and was tested only on people with intact forearms. More broadly, a systematic review of 3D-printed upper-limb prostheses found no randomized controlled trials, only case studies and small case series<sup class="cite"><a href="#r35">[35]</a></sup>. This is a teaching platform and starting point, not a clinical device.</p>
+</section>
+
+<!-- ======================= FUTURE ======================= -->
+<section id="future">
+  <h2>Future work</h2>
+  <ul>
+    <li><strong>A second sensor for more grips.</strong> A second MyoWare on the extensors would allow flex-to-close, extend-to-open control, and co-contracting both muscles could switch between grips such as pinch and point.</li>
+    <li><strong>Proportional grip.</strong> The firmware already has a <code>PROPORTIONAL_MODE</code> that closes the hand in proportion to effort. The next step is testing whether it helps with fragile objects.</li>
+    <li><strong>Pattern recognition.</strong> With three or more channels, mean absolute value and waveform length features with a linear discriminant classifier<sup class="cite"><a href="#r36">[36]</a></sup> could recognize several grips on the Teensy.</li>
+    <li><strong>Automatic recalibration.</strong> Slowly tracking the resting baseline during use would reduce false triggers from fatigue without the user pressing a key.</li>
+    <li><strong>Touch feedback.</strong> A force sensor in a fingertip driving a small vibration motor on the arm would tell the user how hard they are gripping.</li>
+    <li><strong>Stronger hardware.</strong> Metal-gear servos (MG90S) and lower-friction tendon routing would increase grip force and durability.</li>
+    <li><strong>A wearable socket and user testing.</strong> A forearm mount and testing with people who have limb differences would show whether the hand is useful in daily tasks.</li>
+  </ul>
+</section>
+
+<!-- ======================= BUILD ======================= -->
+<section id="build">
+  <h2>Build it yourself</h2>
+  <p>Everything you need is in the <a href="https://github.com/aenayati-maker/Apex-BioMechanics-">GitHub repository</a>.</p>
+  <ol>
+    <li>Install the Arduino IDE and Teensy support (Teensyduino).</li>
+    <li>Open <code>apex_hand/apex_hand.ino</code>, select <strong>Tools → Board → Teensy 3.2</strong>, and upload.</li>
+    <li>Open the Serial Monitor (115200 baud) and follow the relax/squeeze calibration.</li>
+    <li>Flex your muscles to close the hand, relax to open. Press <kbd>c</kbd> in the Serial Monitor to recalibrate.</li>
+  </ol>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>From</th><th>To</th></tr></thead>
+    <tbody>
+      <tr><td>MyoWare ENV</td><td>Teensy pin 14 (A0)</td></tr>
+      <tr><td>MyoWare +</td><td>Teensy 3.3V</td></tr>
+      <tr><td>MyoWare −</td><td>Teensy GND</td></tr>
+      <tr><td>Servo 1–4 signal (orange)</td><td>Teensy pins 2, 3, 4, 5</td></tr>
+      <tr><td>Servo red (all)</td><td>Supply + (5–6 V battery)</td></tr>
+      <tr><td>Servo brown (all)</td><td>Supply −</td></tr>
+      <tr><td>Supply −</td><td>Teensy GND (shared ground)</td></tr>
+      <tr><td>Recalibrate button (optional)</td><td>Teensy pin 12 ↔ GND</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="callout"><strong>Safety:</strong> while electrodes are on someone, run the laptop on battery (unplugged from the wall).</div>
+</section>
+
+<!-- ======================= AI USE ======================= -->
+<section id="ai-use">
+  <h2>Use of generative AI</h2>
+  <p>We used generative AI for coding with the understanding that all team members understand the output. It was also used to debug and clean code, with the same understanding. In terms of research, it was used to compile sources of existing research related to EMGs, neural prosthetics, and low-budget prosthetics. Team members read the papers in detail and verified the sources before including them.</p>
+  <p>AI was also used to help build this GitHub website and set up its formatting. AI was not used to write any of the content.</p>
+</section>
+
+<!-- ======================= TEAM ======================= -->
+<section id="team">
+  <h2>Team</h2>
+  <div class="team">
+    <div class="member"><b>Amy Enayati</b><span>Background research, budget, software</span></div>
+    <div class="member"><b>Alex Bilello</b><span>Electrical and hardware, project timeline</span></div>
+    <div class="member"><b>Dylan Adili</b><span>Mechanical design and analysis</span></div>
+  </div>
+</section>
+
+<!-- ======================= REFERENCES ======================= -->
+<section id="references">
+  <h2>References</h2>
+  <ol class="refs">
+    <li id="r1">J. G. Betts et al., "14.5 Sensory and motor pathways," in <i>Anatomy and Physiology 2e</i>. Houston, TX, USA: OpenStax, 2022. <a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/14-5-sensory-and-motor-pathways">Link</a>.</li>
+    <li id="r2">J. G. Betts et al., <i>Anatomy and Physiology 2e</i>, Fig. 12.16. Houston, TX, USA: OpenStax, 2022. <a href="https://openstax.org/details/books/anatomy-and-physiology-2e">Link</a>.</li>
+    <li id="r3">J. G. Betts et al., "11.5 Muscles of the pectoral girdle and upper limbs," in <i>Anatomy and Physiology 2e</i>. Houston, TX, USA: OpenStax, 2022. <a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/11-5-muscles-of-the-pectoral-girdle-and-upper-limbs">Link</a>.</li>
+    <li id="r4">K. T. Reilly, C. Mercier, M. H. Schieber, and A. Sirigu, "Persistent hand motor commands in the amputees' brain," <i>Brain</i>, vol. 129, no. 8, pp. 2211–2223, 2006.</li>
+    <li id="r5">A. Touillet et al., "Characteristics of phantom upper limb mobility encourage phantom-mobility-based prosthesis control," <i>Sci. Rep.</i>, vol. 8, Art. no. 15459, 2018, doi: 10.1038/s41598-018-33643-0.</li>
+    <li id="r6">D. Farina et al., "The extraction of neural information from the surface EMG for the control of upper-limb prostheses: Emerging avenues and challenges," <i>IEEE Trans. Neural Syst. Rehabil. Eng.</i>, vol. 22, no. 4, pp. 797–809, 2014.</li>
+    <li id="r7">H. J. Hermens, B. Freriks, C. Disselhorst-Klug, and G. Rau, "Development of recommendations for SEMG sensors and sensor placement procedures," <i>J. Electromyogr. Kinesiol.</i>, vol. 10, no. 5, pp. 361–374, 2000.</li>
+    <li id="r8">M. B. I. Reaz, M. S. Hussain, and F. Mohd-Yasin, "Techniques of EMG signal analysis: Detection, processing, classification and applications," <i>Biol. Proced. Online</i>, vol. 8, pp. 11–35, 2006.</li>
+    <li id="r9">J. L. Blough et al., "Prosthetic cost projections for servicemembers with major limb loss from Vietnam and OIF/OEF," <i>J. Rehabil. Res. Dev.</i>, vol. 47, no. 4, pp. 387–402, 2010.</li>
+    <li id="r10">J. A. Rivera, K. Churovich, A. B. Anderson, and B. K. Potter, "Estimating recent US limb loss prevalence and updating future projections," <i>Arch. Rehabil. Res. Clin. Transl.</i>, vol. 6, no. 4, Art. no. 100376, 2024, doi: 10.1016/j.arrct.2024.100376.</li>
+    <li id="r11">International Society for Prosthetics and Orthotics, "Rehabilitation of people with physical disabilities in developing countries." <a href="https://www.ispoint.org/wp-content/uploads/2022/02/rehabilitation_of_people_wit-1.pdf">Link</a>.</li>
+    <li id="r12">"Method and system for assembly of a modular prosthetic socket based on residual limb metrics," U.S. Patent 9 980 779.</li>
+    <li id="r13">J. Olsen, S. Day, S. Dupan, K. Nazarpour, and M. Dyson, "3D-printing and upper-limb prosthetic sockets: Promises and pitfalls," <i>IEEE Trans. Neural Syst. Rehabil. Eng.</i>, vol. 29, pp. 527–535, 2021, doi: 10.1109/TNSRE.2021.3057984.</li>
+    <li id="r14">"Custom fitted body powered prosthetic upper limb manufactured by 3D printing," U.S. Patent 11 013 620.</li>
+    <li id="r15">J.-J. Cabibihan et al., "Suitability of the openly accessible 3D printed prosthetic hands for war-wounded children," <i>Front. Robot. AI</i>, vol. 7, Art. no. 594196, 2021, doi: 10.3389/frobt.2020.594196.</li>
+    <li id="r16">D. Quadrelli et al., "Advances in HD-EMG interfaces and spatial algorithms for upper limb prosthetic control," <i>Front. Neurosci.</i>, vol. 19, Art. no. 1655257, 2025, doi: 10.3389/fnins.2025.1655257.</li>
+    <li id="r17">Blue Cross &amp; Blue Shield of Mississippi, "Myoelectric prosthetic and orthotic components for the upper limb," Medical Policy. <a href="https://www.bcbsms.com/policy-search/medical/policy-detail/myoelectric-prosthetic-and-orthotic-components-for-the-upper-limb">Link</a>.</li>
+    <li id="r18">Ottobock, "bebionic." <a href="https://shop.ottobock.us/Prosthetics/Upper-Limb-Prosthetics/bebionic/c/2888">Link</a>.</li>
+    <li id="r19">N. Sakib and M. K. Islam, "Design and implementation of an EMG controlled 3D printed prosthetic arm," in <i>Proc. IEEE Int. Conf. Biomed. Eng., Comput. Inf. Technol. Health (BECITHCON)</i>, Dhaka, Bangladesh, 2019, pp. 85–88, doi: 10.1109/BECITHCON48839.2019.9063190.</li>
+    <li id="r20">UC Irvine Samueli School of Engineering, "Electromyography (EMG) controlled prosthetic hand," 2025–2026 Senior Design Projects. <a href="https://projects.eng.uci.edu/projects/2025-2026/electromyography-emg-controlled-prosthetic-hand">Link</a>.</li>
+    <li id="r21">"How to make a prosthetic hand with 3D printing," ScienceInsights, Mar. 2026. <a href="https://scienceinsights.org/how-to-make-a-prosthetic-hand-with-3d-printing/">Link</a>.</li>
+    <li id="r22">Arnav, "Myoelectric prosthetic final paper," Menlo School. <a href="https://www.menloschool.org/live/files/3426-arnav-new-myoelectric-prosthetic-final-paper-2pdf">Link</a>.</li>
+    <li id="r23">University of Utah, "ECE 3110 Lab 5: EMG-activated circuit." <a href="https://my.ece.utah.edu/~ee3110/Lab5.pdf">Link</a>.</li>
+    <li id="r24">J. Blessing, "Emg-Signal-Processing," GitHub repository. <a href="https://github.com/jeremiah-blessing/Emg-Signal-Processing">Link</a>.</li>
+    <li id="r25">Robocraze, "Muscle sensor kit (Muscle Sensor V3)." <a href="https://robocraze.com/products/muscle-sensor-kit">Link</a>.</li>
+    <li id="r26">"Bionic arm using muscle sensor," Scribd. <a href="https://www.scribd.com/document/586741422/Bionic-Arm-Using-Muscle-Sensor">Link</a>.</li>
+    <li id="r27">mastroalex, "progelettronica," GitHub repository. <a href="https://github.com/mastroalex/progelettronica">Link</a>.</li>
+    <li id="r28">"Low-cost EMG based bionic arm," Zenodo, 2024. <a href="https://zenodo.org/records/11472991">Link</a>.</li>
+    <li id="r29">M. Halaki and K. Ginn, "Normalization of EMG signals: To normalize or not to normalize and what to normalize to?," in <i>Computational Intelligence in Electromyography Analysis</i>, G. R. Naik, Ed. Rijeka, Croatia: InTech, 2012, pp. 175–194.</li>
+    <li id="r30">J. Chen and D. Han, "The control of tendon-driven dexterous hands with joint simulation," <i>Sensors</i>, vol. 14, no. 1, pp. 1723–1739, Jan. 2014, doi: 10.3390/s140101723.</li>
+    <li id="r31">T. R. Farrell and R. F. Weir, "The optimal controller delay for myoelectric prostheses," <i>IEEE Trans. Neural Syst. Rehabil. Eng.</i>, vol. 15, no. 1, pp. 111–118, 2007.</li>
+    <li id="r32">Advancer Technologies / SparkFun, "MyoWare 2.0 Muscle Sensor" hookup guide.</li>
+    <li id="r33">TowerPro, "SG90 micro servo" datasheet.</li>
+    <li id="r34">E. Biddiss and T. Chau, "Upper limb prosthesis use and abandonment: A survey of the last 25 years," <i>Prosthet. Orthot. Int.</i>, vol. 31, no. 3, pp. 236–257, 2007.</li>
+    <li id="r35">L. E. Diment, M. S. Thompson, and J. H. M. Bergmann, "Three-dimensional printed upper-limb prostheses lack randomised controlled trials: A systematic review," <i>Prosthet. Orthot. Int.</i>, vol. 42, no. 1, pp. 7–13, 2018.</li>
+    <li id="r36">B. Hudgins, P. Parker, and R. N. Scott, "A new strategy for multifunction myoelectric control," <i>IEEE Trans. Biomed. Eng.</i>, vol. 40, no. 1, pp. 82–94, 1993.</li>
+    <li id="r37"><span class="todo">Designer name</span>, "<span class="todo">Design title</span>," Thingiverse, thing:1691704. <a href="https://www.thingiverse.com/thing:1691704">Link</a>.</li>
+  </ol>
+</section>
+
+</main>
+</div>
+
+<footer><div>APEX Mechanics · E164, Harvey Mudd College, Fall 2026 · <a href="https://github.com/aenayati-maker/Apex-BioMechanics-">Source on GitHub</a></div></footer>
+
+<script>
+/* -------------------------------------------------------------
+   Control demo: simulated EMG envelope driving the same logic as
+   apex_hand.ino (hysteresis 20/15 %, 30 ms debounce, rate limit)
+   ------------------------------------------------------------- */
+(function(){
+  const ON=0.20, OFF=0.15, DEBOUNCE=30, RATE=2.0;
+  const canvas=document.getElementById('trace'), ctx=canvas.getContext('2d');
+  const stateEl=document.getElementById('state'), btn=document.getElementById('flexBtn');
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Front view of our hand: each finger has 3 segments that rotate toward
+  // the palm; we project the curl onto the page, so a finger shortens and
+  // its tip folds down over the palm as it closes.
+  const fingersG=document.getElementById('fingers');
+  const NS='http://www.w3.org/2000/svg';
+  const F=[ // x of knuckle, knuckle y, segment lengths, width
+    {x:50, y:96, L:[24,18,14], w:15},
+    {x:72, y:93, L:[27,20,15], w:16},
+    {x:94, y:94, L:[25,19,14], w:15},
+    {x:114,y:98, L:[19,15,12], w:13}];
+  const BEND=[80,100,75];                       // degrees at full close
+  F.forEach(f=>{
+    f.seg=f.L.map(()=>{const l=document.createElementNS(NS,'line');l.setAttribute('stroke-width',f.w);l.setAttribute('stroke-linecap','round');fingersG.appendChild(l);return l;});
+    f.jt=f.L.map(()=>{const c=document.createElementNS(NS,'circle');c.setAttribute('r',f.w*0.33);c.setAttribute('fill','#D9CFFB');fingersG.appendChild(c);return c;});
+  });
+  function drawHand(p){
+    F.forEach(f=>{
+      let y=f.y, th=0;
+      f.L.forEach((L,i)=>{
+        th+=p*BEND[i]*Math.PI/180;
+        const ny=y-L*Math.cos(th);
+        const l=f.seg[i];
+        l.setAttribute('x1',f.x);l.setAttribute('x2',f.x);l.setAttribute('y1',y);l.setAttribute('y2',ny);
+        l.setAttribute('stroke',Math.cos(th)<0?'#4A33B0':'#7458E2');  // back of finger shows when folded over
+        const c=f.jt[i]; c.setAttribute('cx',f.x); c.setAttribute('cy',y);
+        y=ny;
+      });
+    });
+  }
+  let flexing=false, auto=!reduce, autoT=0;
+  let sig=0.03, grip=false, pending=false, pendingSince=0, pos=0;
+  const hist=[];
+  function size(){const r=canvas.getBoundingClientRect();canvas.width=r.width*devicePixelRatio;canvas.height=r.height*devicePixelRatio;}
+  size(); addEventListener('resize',size);
+
+  function setFlex(v){flexing=v;btn.setAttribute('aria-pressed',v);if(v)auto=false;}
+  btn.addEventListener('pointerdown',e=>{e.preventDefault();setFlex(true)});
+  ['pointerup','pointerleave','pointercancel'].forEach(t=>btn.addEventListener(t,()=>setFlex(false)));
+  btn.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();setFlex(true)}});
+  btn.addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='Enter')setFlex(false)});
+
+  let last=performance.now(), now=0;
+  function step(t){
+    const dt=Math.min(t-last,50); last=t; now+=dt;
+    let want=flexing;
+    if(auto){autoT=(autoT+dt)%4000; want=autoT>1200&&autoT<2800;}
+    const target=want?0.62:0.03;
+    sig+=(target-sig)*Math.min(1,dt/90);
+    const s=Math.max(0,Math.min(1,sig+(Math.random()-.5)*(0.04+sig*0.18)));
+    const w=grip?s>OFF:s>ON;
+    if(w===grip)pending=false;
+    else if(!pending){pending=true;pendingSince=now;}
+    else if(now-pendingSince>=DEBOUNCE){grip=w;pending=false;}
+    const tgt=grip?1:0, mx=RATE*dt/1000;
+    pos+=Math.max(-mx,Math.min(mx,tgt-pos));
+    hist.push([s,grip]); if(hist.length>300)hist.shift();
+    draw(); drawHand(pos);
+    stateEl.textContent=grip?'Hand closing':'Hand open'; stateEl.classList.toggle('on',grip);
+    requestAnimationFrame(step);
+  }
+  function draw(){
+    const W=canvas.width,H=canvas.height,d=devicePixelRatio,pad=6*d;
+    ctx.clearRect(0,0,W,H);
+    const y=v=>H-pad-v*(H-2*pad);
+    ctx.font=`${11*d}px Archivo, sans-serif`;
+    ctx.strokeStyle='#E6E6EC';ctx.lineWidth=1*d;
+    for(let v=0;v<=1;v+=0.25){ctx.beginPath();ctx.moveTo(0,y(v));ctx.lineTo(W,y(v));ctx.stroke();}
+    const dx=W/300;
+    ctx.fillStyle='rgba(91,63,207,.12)';
+    hist.forEach((h,i)=>{if(h[1])ctx.fillRect(i*dx,0,dx+1,H);});
+    ctx.setLineDash([6*d,5*d]);ctx.strokeStyle='#C17A12';ctx.lineWidth=1.5*d;
+    [[ON,'close 20%'],[OFF,'open 15%']].forEach(([v,l],k)=>{ctx.beginPath();ctx.moveTo(0,y(v));ctx.lineTo(W,y(v));ctx.stroke();ctx.fillStyle='#A0650C';ctx.fillText(l,W-62*d,y(v)+(k?13:-5)*d);});
+    ctx.setLineDash([]);
+    ctx.strokeStyle='#6A4FD6';ctx.lineWidth=2*d;ctx.beginPath();
+    hist.forEach((h,i)=>{const X=i*dx,Y=y(h[0]);i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);});
+    ctx.stroke();
+  }
+  drawHand(0);
+  requestAnimationFrame(step);
+})();
+
+/* Highlight the current section in the side nav */
+(function(){
+  const links=[...document.querySelectorAll('nav.toc a')];
+  const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+  const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.remove('active'));map.get(e.target.id)?.classList.add('active');}})},{rootMargin:'-20% 0px -70% 0px'});
+  document.querySelectorAll('main section').forEach(s=>obs.observe(s));
+})();
+</script>
+</body>
+</html>
