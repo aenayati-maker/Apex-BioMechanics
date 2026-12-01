@@ -235,30 +235,48 @@ footer div{max-width:1180px;margin:0 auto}
 
 </section>
 
+<
 <!-- ======================= BIOLOGY ======================= -->
 <section id="biology">
   <h2>Relevant biology</h2>
-  <p>The central nervous system controls human movement. When the brain decides to move a limb, it sends a signal down the spinal cord to a motor neuron, which carries it out to a muscle<sup class="cite"><a href="#r2">[2]</a></sup>. The electrical signal of the motor neuron then causes the muscle fibers to contract and perform the brain's intended movement<sup class="cite"><a href="#r3">[3]</a></sup>. Figure 1 illustrates the process of the brain's signal to the muscles.</p>
+
+  <h3>Neural control of muscle movement</h3>
+
+  <p>The central nervous system controls human movement. When the brain decides to move a limb, it sends signals down the spinal cord to motor neurons, which carry electrical signals called action potentials to the muscles<sup class="cite"><a href="#r2">[2]</a>, <a href="#r3">[3]</a></sup>. At the neuromuscular junction, an action potential triggers the release of acetylcholine, which opens channels in the muscle fiber and allows charged particles to flow across its membrane. This generates an electrical signal that travels along the muscle fiber and initiates muscle contraction<sup class="cite"><a href="#r10">[10]</a></sup>. Figure 1 illustrates how signals travel from the brain to the muscles.</p>
 
   <figure>
     <img src="images/motor-pathways.jpg" alt="Diagram of sensory and motor pathways from the hand to the spinal cord and brain, with a lower motor neuron carrying the signal back to the forearm muscles" width="1400" height="863" loading="lazy">
-    <figcaption>Figure 1. The motor pathways from the central nervous system to the hand. A lower motor neuron carries the brain's signal to the forearm and to the muscles of the hand at the neuromuscular junction. This is where the electrical signal triggers the hand to contract. Adapted from OpenStax, <i>Anatomy and Physiology 2e</i>, Figure 12.16<sup class="cite"><a href="#r3">[3]</a></sup>, CC BY-NC-SA 4.0.</figcaption>
+    <figcaption>Figure 1. Motor pathways from the central nervous system to the hand. Lower motor neurons carry electrical signals to the muscles through neuromuscular junctions. Adapted from OpenStax, <i>Anatomy and Physiology 2e</i>, Figure 12.16<sup class="cite"><a href="#r3">[3]</a></sup>, CC BY-NC-SA 4.0.</figcaption>
   </figure>
 
-  <p>The muscles that move the hand and foot are not in the hand or foot themselves. For example, the muscles that bend and straighten the fingers are located in the forearm<sup class="cite"><a href="#r4">[4]</a></sup>. Many people with a below-elbow amputation thus still have the muscles that used to control their missing hand. When amputees try to move their missing limb, the remaining muscles in their residual limb produce electrical activity<sup class="cite"><a href="#r5">[5]</a></sup>. In a study of 76 upper-limb amputees, three quarters could voluntarily perform at least one type of phantom movement, and their muscle activity patterns were clearly different for the different types of movements that they aimed to make<sup class="cite"><a href="#r6">[6]</a></sup>. A muscle controlled prosthetic is thus possible as the user's intention to move their missing limb still produces a signal that can be read and used to drive the prosthetic.</p>
-  <p>In order to use the electrical signals present in muscles to control a prosthetic, those signals must be properly detected. Electromyography (EMG) is the technique used to record these muscular electrical signals. There are two types of EMG signals: surface EMG (sEMG), which are detected using external electrodes, and intramuscular EMG (iEMG), which are detected using internal electrodes placed directly in the muscle tissue. Prosthetics that use sEMGs are less invasive and common in the EMG prosthetic space<sup class="cite"><a href="#r7">[7]</a></sup>. The existing precedent with using sEMGs, the lack of a way to safely implement and test iEMGs, and the objective of keeping the project as a whole cheap and accessible meant that this project focused on and used sEMGs.</p>
-  <p>To detect sEMGs, electrodes are placed in specific places based on what muscle(s) are being examined along with factors like skin thickness<sup class="cite"><a href="#r8">[8]</a></sup>. These electrodes detect the sEMGs, which are then passed through an amplifier, filtered, and converted to a digital signal using sampling<sup class="cite"><a href="#r9">[9]</a></sup>. sEMGs and electrodes allow for noninvasive neural controlled prosthetics utilizing the electrical signals in muscles that are detectable through the skin.</p>
+  <h3>Muscle activation and electromyography</h3>
 
-  <h3>How a muscle makes an electrical signal</h3>
-  <p>Motor neurons carry the brain's command to the muscle as quick electrical pulses called action potentials. At the neuromuscular junction, each pulse releases acetylcholine, which opens channels in the muscle fiber so charged particles rush in. That electrical activity travels along the fiber and makes it contract<sup class="cite"><a href="#r10">[10]</a></sup>. This is the signal our EMG sensor picks up.</p>
-  <p>Each motor neuron and the group of fibers it controls form a motor unit, and all of the unit's fibers fire together<sup class="cite"><a href="#r11">[11]</a></sup>. To squeeze harder, the nervous system turns on more motor units, small ones first, and makes them fire faster<sup class="cite"><a href="#r12">[12]</a>,<a href="#r13">[13]</a></sup>. Electrodes on the skin pick up the combined activity of many motor units at once, so the harder the muscle contracts, the larger the EMG signal: from about 0.2 millivolts at 10% effort to 2 millivolts at 40%<sup class="cite"><a href="#r14">[14]</a>,<a href="#r15">[15]</a></sup>.</p>
+  <p>A single motor neuron can control multiple muscle fibers. The motor neuron and the muscle fibers it controls are referred to as a motor unit<sup class="cite"><a href="#r11">[11]</a></sup>. When a motor neuron fires, the muscle fibers within its motor unit are activated together. To generate a stronger muscle contraction, the nervous system recruits additional motor units, starting with smaller ones, and increases the frequency at which they fire<sup class="cite"><a href="#r12">[12]</a>, <a href="#r13">[13]</a></sup>.</p>
+
+  <p>Electromyography (EMG) is the technique used to record the electrical activity of muscles. Electrodes placed on the skin detect the combined electrical activity of multiple motor units. As more motor units are recruited and fire more frequently, the amplitude of the EMG signal generally increases<sup class="cite"><a href="#r14">[14]</a>, <a href="#r15">[15]</a></sup>. Figure 2 illustrates how different levels of muscle activation produce different EMG signals.</p>
+
   <figure>
-    <img src="images/emg-motor-units.png" alt="Five-panel figure: (A) surface EMG at 10% effort with one motor unit action potential highlighted; (B) firing trains of four motor units; (C) surface EMG at 40% effort, about ten times larger; (D) a motor unit action potential lengthening as conduction velocity declines; (E) a motor neuron and the muscle fibers it innervates forming a motor unit under a surface electrode." width="1330" height="1426" loading="lazy">
-    <figcaption>Figure 2. How motor units make the EMG signal. (A) At 10% effort the signal is small, and one motor unit's action potential (red) can be picked out. (B) Each colored line is one motor unit, and each spike is one time it fires. (C) At 40% effort more units fire, faster, and the signal is about ten times larger. (D) As a muscle fatigues, each action potential stretches out. (E) A motor neuron and the muscle fibers it connects to form a motor unit, and a surface electrode records their combined activity. From McManus et al.<sup class="cite"><a href="#r15">[15]</a></sup>, Fig. 1, CC BY 4.0.</figcaption>
+    <img src="images/emg-motor-units.png" alt="Five-panel figure illustrating motor unit firing patterns, surface EMG signals at different levels of muscle activation, and changes in action potential duration during muscle fatigue" width="1330" height="1426" loading="lazy">
+    <figcaption>Figure 2. How motor units generate an EMG signal. (A) At 10% effort, the signal is relatively small. (B) Each colored line represents the firing pattern of a motor unit. (C) At 40% effort, increased motor unit recruitment and firing frequency produce a larger EMG signal. (D) Changes in action potential duration as a muscle fatigues. (E) A motor neuron and the muscle fibers it controls form a motor unit, and a surface electrode records the combined electrical activity of multiple motor units. From McManus et al.<sup class="cite"><a href="#r15">[15]</a></sup>, Fig. 1, CC BY 4.0.</figcaption>
   </figure>
-  <div class="callout">To see this in more detail, watch our video <a href="https://www.youtube.com/"><span class="todo">How Your Muscles Talk to Robots</span></a>.</div>
-</section>
 
+  <p>There are two main methods of recording EMG signals: surface EMG (sEMG), which uses external electrodes placed on the skin, and intramuscular EMG (iEMG), which uses electrodes placed directly within muscle tissue. Surface EMG allows muscle activity to be measured noninvasively and is commonly used in myoelectric prosthetics<sup class="cite"><a href="#r7">[7]</a></sup>.</p>
+
+  <h3>Application to myoelectric prosthetics</h3>
+
+  <p>Many of the muscles responsible for bending and straightening the fingers are located in the forearm<sup class="cite"><a href="#r4">[4]</a></sup>. Many people with a below-elbow amputation thus retain muscles that previously controlled their missing hand. When amputees attempt to move their missing limb, the remaining muscles in their residual limb can still produce electrical activity<sup class="cite"><a href="#r5">[5]</a></sup>.</p>
+
+  <p>In a study of 76 upper-limb amputees, approximately three quarters could voluntarily perform at least one type of phantom movement, with distinct patterns of muscle activity corresponding to different intended movements<sup class="cite"><a href="#r6">[6]</a></sup>. A muscle-controlled prosthetic is thus possible because the user's intention to move their missing hand can still produce electrical signals that can be detected and used to control the prosthetic.</p>
+
+  <p>Given the existing precedent for using sEMG in myoelectric prosthetics, the safety considerations associated with iEMG, and our objective of developing a low-cost, accessible device, we chose to use surface EMG. Our prototype uses electrical activity from the forearm muscles to determine when the user intends to perform a grab, translating muscle activation into mechanical movement of the prosthetic hand.</p>
+
+  <div class="callout">
+    To see how electrical signals are generated in muscles and used to control prosthetics, watch our video 
+    <a href="https://www.youtube.com/"><span class="todo">How Your Muscles Talk to Robots</span></a>.
+  </div>
+
+</section>
+   
 <!-- ======================= PRIOR WORK ======================= -->
 <section id="prior-work">
   <h2>Prior work</h2>
