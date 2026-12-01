@@ -9,16 +9,15 @@ A prosthetic hand that performs a grab when the user flexes their forearm. We bu
 Apex-BioMechanics-/
 ├── README.md
 └── apex_hand/
-    └── apex_hand.ino 
+    └── apex_hand.ino   # Teensy firmware (Arduino IDE requires the sketch to sit in a folder of the same name)
 ```
 
 ## How it works
-1. Gel electrodes on the forearm pick up muscle signals and the MyoWare 2.0 amplifies,
-filters, and rectifies these signals. It then sends them to the Teensy.
-3. The Teensy samples the signal at 1 kHz and smooths it with a 100 ms moving average.
-4. Calibration: the user relaxes, then fully flexes, so the signal is scaled 0–100% for that person.
-5. Above 20% the hand closes; below 15% it opens (the gap prevents flickering).
-6. The servos pull the finger tendons and elastic cords return the fingers when they release.
+1. Gel electrodes on the forearm pick up muscle signals; the MyoWare 2.0 amplifies, filters, and rectifies them.
+2. The Teensy samples the signal at 1 kHz and smooths it with a 100 ms moving average.
+3. Calibration: the user relaxes, then fully flexes, so the signal is scaled 0–100% for that person.
+4. Above 20% the hand closes; below 15% it opens (the gap prevents flickering).
+5. The servos pull the finger tendons; elastic cords return the fingers when they release.
 
 ## Hardware
 - Teensy 3.2
@@ -39,6 +38,8 @@ filters, and rectifies these signals. It then sends them to the Teensy.
 | Supply − | Teensy GND (shared ground) |
 | Recalibrate button (optional) | Teensy pin 12 ↔ GND |
 
+Don't power the servos from the Teensy — four SG90s can draw more current than its regulator supplies.
+
 ## Running the code
 1. Install the Arduino IDE and Teensy support (Teensyduino).
 2. Open `apex_hand/apex_hand.ino`, select **Tools → Board → Teensy 3.2**, and upload.
@@ -56,10 +57,12 @@ filters, and rectifies these signals. It then sends them to the Teensy.
 | `c` | Recalibrate (do this at the start and if muscles fatigue) |
 | `r` | Toggle raw ADC counts instead of Serial Plotter data |
 
-Open **Tools → Serial Plotter** to see the signal, thresholds, grip state, and the hand position of your hand.
+Open **Tools → Serial Plotter** to see the signal, thresholds, grip state, and hand position live.
 
-## Settings you can tune 
+## Settings you can tune (in `apex_hand.ino`)
 - `OPEN_ANGLE` / `CLOSED_ANGLE` — servo angles for open and closed, set per finger (depending on how you position the motors)
 - `ON_THRESHOLD` / `OFF_THRESHOLD` — flex level that closes / reopens the hand
 - `MAX_CLOSE_RATE` — how fast the hand moves
 - `PROPORTIONAL_MODE` — stretch goal: grip closes in proportion to how hard you flex instead of all-or-nothing
+
+**Safety:** while electrodes are on someone, run the laptop on battery (unplugged from the wall).
