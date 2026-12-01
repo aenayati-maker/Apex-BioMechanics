@@ -16,7 +16,7 @@ A prosthetic hand that performs a grab when the user flexes their forearm. We bu
 - MyoWare 2.0 Muscle Sensor + gel electrodes
 - 4 SG90 micro servos
 - 5–6 V power supply for the servos
-- Pushbutton for recalibration (optional)
+- Pushbutton for recalibration
 
 ## Wiring
 | From | To |
