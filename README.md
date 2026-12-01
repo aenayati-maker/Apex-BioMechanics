@@ -4,14 +4,6 @@ E164 project by **APEX Mechanics**: Dylan Adili, Amy Enayati, Alex Bilello.
 
 A prosthetic hand that performs a grab when the user flexes their forearm. We built this hand for under $105 using a MyoWare 2.0 muscle sensor, a Teensy 3.2 microcontroller, and four SG90 servos (one per finger).
 
-## Repository structure
-```
-Apex-BioMechanics-/
-├── README.md
-└── apex_hand/
-    └── apex_hand.ino   # Teensy firmware (Arduino IDE requires the sketch to sit in a folder of the same name)
-```
-
 ## How it works
 1. Gel electrodes on the forearm pick up muscle signals; the MyoWare 2.0 amplifies, filters, and rectifies them.
 2. The Teensy samples the signal at 1 kHz and smooths it with a 100 ms moving average.
