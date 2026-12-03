@@ -21,14 +21,22 @@
 //    Recalibrate button (optional) -> pin 12 to GND
 //
 //  SAFETY: while electrodes are on someone, run the laptop on battery
-//  (unplugged from the wall), per MyoWare's guidance.
+//  (unplugged from the wall), per MyoWare's guidance. Battery operation
+//  alone is not proof of electrical isolation; use instructor-approved
+//  electrode-connected hardware and keep hands clear of pinch points.
 //
 //  SERIAL (115200 baud) — open Serial Plotter to see the signal live
 //    'c' = recalibrate (do this at the start and if muscles fatigue)
 //    'r' = toggle printing raw ADC counts instead of plotter data
+//    'l' = stream CSV records at each control update (~100 Hz)
+//    'p' = return to Serial Plotter output
+//    '0'..'7' = begin a new labeled trial (see MATLAB logger)
+//    'm' = mark an observation/cue in the ongoing trial
 // =====================================================================
 
 #include <Servo.h>
+#include <stdio.h>
+#include <string.h>
 
 // ---------------------------- Pins -----------------------------------
 const int EMG_PIN        = A0;
@@ -84,6 +92,7 @@ volatile uint16_t ring[WINDOW];      // last 100 raw samples
 volatile uint32_t ringSum   = 0;     // running sum of ring[]
 volatile int      ringIdx   = 0;
 volatile uint16_t latestRaw = 0;
+volatile uint32_t sampleCount = 0;
 
 void sampleISR() {
   uint16_t v = analogRead(EMG_PIN);
@@ -92,6 +101,7 @@ void sampleISR() {
   ring[ringIdx] = v;
   ringIdx = (ringIdx + 1) % WINDOW;
   latestRaw = v;
+  sampleCount++;
 }
 
 // 100 ms moving average, in ADC counts (0-4095)
@@ -126,6 +136,87 @@ float handPos = 0;        // current commanded position, 0 open .. 1 closed
 float normSig = 0;        // latest normalized signal
 
 bool printRaw = false;
+bool csvMode = false;
+uint32_t calibrationID = 0;
+uint32_t trialID = 0;
+uint32_t trialStartMs = 0;
+uint32_t markerID = 0;
+uint32_t markerMs = 0;
+uint32_t rowID = 0;
+uint32_t droppedRows = 0;
+int trialType = 0;
+
+// One staged row. Send only as much as the USB TX buffer can accept.
+// A busy connection may drop a record, but should not block the controller.
+char txLine[512];
+size_t txLen = 0, txOffset = 0;
+
+void serviceCSV() {
+  if (txOffset >= txLen || !Serial) return;
+  int room = Serial.availableForWrite();
+  if (room <= 0) return;
+  size_t n = txLen - txOffset;
+  if (n > (size_t)room) n = (size_t)room;
+  txOffset += Serial.write((const uint8_t*)txLine + txOffset, n);
+}
+
+void endPendingCSV() {
+  // Finish or delimit any partial record before printing calibration text.
+  // The host rejects incomplete data rows.
+  if (txOffset < txLen) {
+    droppedRows++;
+    if (txOffset > 0 && Serial) Serial.println();
+  }
+  txLen = txOffset = 0;
+}
+
+void beginTrial(int type) {
+  trialType = type;
+  trialID++;
+  trialStartMs = millis();
+  markerID = 0;
+  markerMs = trialStartMs;
+}
+
+// Snapshot of the same ADC buffer used by the control update.
+void readSnapshot(uint16_t &adc, float &avg, uint32_t &samples) {
+  noInterrupts();
+  adc = latestRaw;
+  uint32_t sum = ringSum;
+  samples = sampleCount;
+  interrupts();
+  avg = sum / (float)WINDOW;
+}
+
+// Numerical fields only after D, so MATLAB can ignore other serial messages.
+// All angles are COMMANDS, not position measurements.
+void queueCSV(uint32_t now, uint32_t samples, uint16_t adc, float avg,
+              float normUnclipped, float target, float dt) {
+  if (!csvMode) return;
+  rowID++;
+  if (txOffset < txLen || !Serial) { droppedRows++; return; }
+  int angle[NUM_FINGERS];
+  for (int i = 0; i < NUM_FINGERS; i++) {
+    angle[i] = OPEN_ANGLE[i] + constrain(handPos, 0.0, 1.0) *
+               (CLOSED_ANGLE[i] - OPEN_ANGLE[i]);
+  }
+  int n = snprintf(txLine, sizeof(txLine),
+    "D,%lu,%lu,%lu,%lu,%lu,%d,%lu,%lu,%lu,%lu,%u,%.2f,%.2f,%.2f,%.3f,%.3f,%.1f,%.1f,%d,%.3f,%.3f,%d,%lu,%.3f,%d,%d,%d,%d,%d,%lu\n",
+    (unsigned long)rowID, (unsigned long)now, (unsigned long)samples,
+    (unsigned long)calibrationID, (unsigned long)trialID, trialType,
+    (unsigned long)(now - trialStartMs), (unsigned long)markerID,
+    (unsigned long)(markerMs - trialStartMs), (unsigned long)droppedRows,
+    (unsigned int)adc, (double)avg, (double)restLevel, (double)flexLevel,
+    (double)(normUnclipped * 100), (double)(normSig * 100),
+    (double)(ON_THRESHOLD * 100), (double)(OFF_THRESHOLD * 100),
+    gripActive ? 100 : 0, (double)(target * 100), (double)(handPos * 100),
+    pendingSwitch ? 1 : 0, (unsigned long)(pendingSwitch ? now - pendingSince : 0),
+    (double)(dt * 1000), angle[0], angle[1], angle[2], angle[3],
+    PROPORTIONAL_MODE ? 1 : 0, (unsigned long)DEBOUNCE_MS);
+  if (n <= 0 || n >= (int)sizeof(txLine)) { droppedRows++; return; }
+  txLen = (size_t)n;
+  txOffset = 0;
+}
 
 // ======================================================================
 //  Actuation
@@ -191,6 +282,7 @@ void flashLED(int times, int onMs, int offMs) {
 }
 
 void calibrate() {
+  endPendingCSV();
   // Hand stays open and detection is off during calibration
   calibrated = false;
   gripActive = false;
@@ -220,6 +312,7 @@ void calibrate() {
     flashLED(10, 50, 100);   // fast flicker = calibration failed, starting over
   }
 
+  calibrationID++;
   calibrated = true;
   flashLED(5, 100, 100);     // 5 quick flashes = calibration done, ready to use
   Serial.println("CAL: done. Flex to grab, relax to open.");
@@ -277,6 +370,19 @@ void handleInput() {
     char c = Serial.read();
     if (c == 'c' || c == 'C') calibrate();
     if (c == 'r' || c == 'R') printRaw = !printRaw;
+    if (c == 'l' || c == 'L') {
+      endPendingCSV();
+      csvMode = true;
+      rowID = droppedRows = 0;
+      beginTrial(0);
+    }
+    if (c == 'p' || c == 'P') {
+      endPendingCSV();
+      csvMode = false;
+      printRaw = false;
+    }
+    if (c >= '0' && c <= '7') beginTrial(c - '0');
+    if (c == 'm' || c == 'M') { markerID++; markerMs = millis(); }
   }
   if (digitalRead(CAL_BUTTON_PIN) == LOW) {
     delay(30);                                  // debounce the button
@@ -303,9 +409,10 @@ void printStatus() {
 void loop() {
   static uint32_t lastControl = 0;
   static uint32_t lastPrint = 0;
-  uint32_t now = millis();
-
+  serviceCSV();
   handleInput();
+  // Refresh time AFTER potentially blocking calibration or button handling.
+  uint32_t now = millis();
 
   if (calibrated && now - lastControl >= CONTROL_PERIOD_MS) {
     float dt = (now - lastControl) / 1000.0;
@@ -314,7 +421,12 @@ void loop() {
     if (dt > 0.05) dt = CONTROL_PERIOD_MS / 1000.0;
     lastControl = now;
 
-    normSig = normalize(readSmoothed());
+    uint16_t adc;
+    uint32_t samples;
+    float avg;
+    readSnapshot(adc, avg, samples);
+    float normUnclipped = (avg - restLevel) / (flexLevel - restLevel);
+    normSig = normalize(avg);
     updateGripState(normSig, now);
 
     float target;
@@ -327,9 +439,11 @@ void loop() {
       target = gripActive ? 1.0 : 0.0;
     }
     stepHandToward(target, dt);
+    queueCSV(now, samples, adc, avg, normUnclipped, target, dt);
   }
 
-  if (now - lastPrint >= PRINT_PERIOD_MS) {
+  serviceCSV();
+  if (!csvMode && now - lastPrint >= PRINT_PERIOD_MS) {
     lastPrint = now;
     printStatus();
   }
