@@ -467,7 +467,7 @@ hand's ability to maintain a grasp. Improving thumb
 opposition and finger closure could allow the hand to
 grasp a wider variety of everyday objects.</p>
 
-<p>At an estimated reproduction cost of $142.71, we met
+<p>At an estimated reproduction cost of $142.11, we met
 our objective of developing a prosthetic hand for under
 $200. Although we have made our CAD files, code, wiring
 diagrams and assembly instructions publicly available,
@@ -529,9 +529,9 @@ engineering experience could reproduce our design.</p>
       <tr>
         <td>Minimize total cost</td>
         <td>The estimated cost of purchasing all
-        components is $142.71 before tax and shipping.</td>
+        components is $142.11 before tax and shipping.</td>
         <td>Yes. The estimated reproduction cost is
-        approximately 29% below our $200 target.</td>
+        approximately 31% below our $200 target.</td>
       </tr>
     </tbody>
   </table>
@@ -540,67 +540,141 @@ engineering experience could reproduce our design.</p>
 
 <section id="budget">
   <h2>Bill of materials</h2>
-  <p>The table below estimates what someone would spend on the listed components to build our prosthetic hand without access to our stockroom supplies. All prices exclude tax and shipping.</p>
-  <div class="table-wrap"><table><thead><tr><th>Component</th><th>Purchase quantity</th><th>Supplier</th><th class="num">Cost</th></tr></thead><tbody>
-  <tr><td>MyoWare 2.0 EMG sensor</td><td>1</td><td>Adafruit</td><td class="num">$43.50</td></tr>
-  <tr><td>Gel EMG electrode pads</td><td>10</td><td>Amazon</td><td class="num">$8.89</td></tr>
-  <tr><td>Teensy 3.2</td><td>1</td><td>PJRC</td><td class="num">$19.95</td></tr>
-  <tr><td>SG90 servo motors</td><td>5 priced / 4 used</td><td>Buzzard Models</td><td class="num">$17.45</td></tr>
-  <tr><td>Wires</td><td>1 set</td><td>Adafruit</td><td class="num">$9.95</td></tr>
-  <tr><td>Protoboard</td><td>15-pack</td><td>Amazon</td><td class="num">$7.99</td></tr>
-  <tr><td>Solder</td><td>5 g</td><td>Adafruit</td><td class="num">$2.75</td></tr>
-  <tr><td>PLA filament</td><td>500 g</td><td>Micro Center</td><td class="num">$4.00</td></tr>
-  <tr><td>Elastic cord</td><td>1 pack</td><td>Walmart</td><td class="num">$3.24</td></tr>
-  <tr><td>Fishing line</td><td>1 spool</td><td>Amazon</td><td class="num">$5.99</td></tr>
-  <tr>
-    <td>6 V battery supply (holder and four AA batteries)</td>
-    <td>1 set</td>
-    <td><a href="https://www.adafruit.com/search?q=4%20AA%20battery%20holder">Adafruit</a>
-    and <a href="https://www.target.com/s?searchTerm=AA+alkaline+4+pack">Target</a></td>
-    <td class="num">$8.00*</td>
-  </tr>
 
-  <tr>
-    <td>USB data cable for the Teensy 3.2 (Micro-B)</td>
-    <td>1</td>
-    <td><a href="https://www.adafruit.com/product/592">Adafruit</a></td>
-    <td class="num">$5.00*</td>
-  </tr>
+  <p>The table below estimates what someone would spend to
+  reproduce our prosthetic hand without access to our stockroom
+  supplies. All prices exclude tax and shipping.</p>
 
-  <tr>
-    <td>Series diode</td>
-    <td>1</td>
-    <td><a href="https://www.digikey.com/en/products/result?keywords=6A10">DigiKey</a></td>
-    <td class="num">$1.00*</td>
-  </tr>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Component</th>
+          <th>Purchase quantity</th>
+          <th>Supplier</th>
+          <th class="num">Cost</th>
+        </tr>
+      </thead>
 
-  <tr>
-    <td>Mounting fasteners</td>
-    <td>1 set</td>
-    <td><a href="https://www.amazon.com/s?k=small+metric+screws+and+nuts+kit">Amazon</a></td>
-    <td class="num">$5.00*</td>
-  </tr>
+      <tbody>
+        <tr>
+          <td>MyoWare 2.0 EMG sensor</td>
+          <td>1</td>
+          <td>Adafruit</td>
+          <td class="num">$43.50</td>
+        </tr>
 
-  </tbody>
-  <tfoot>
-    <tr>
-      <td colspan="3">Estimated total before tax and shipping</td>
-      <td class="num">$142.71</td>
-    </tr>
-  </tfoot>
-  </table>
+        <tr>
+          <td>Gel EMG electrode pads</td>
+          <td>10-pack</td>
+          <td>Amazon</td>
+          <td class="num">$8.89</td>
+        </tr>
+
+        <tr>
+          <td>Teensy 3.2</td>
+          <td>1</td>
+          <td>PJRC</td>
+          <td class="num">$19.95</td>
+        </tr>
+
+        <tr>
+          <td>SG90 servo motors</td>
+          <td>5 purchased / 4 used</td>
+          <td>Buzzard Models</td>
+          <td class="num">$17.45</td>
+        </tr>
+
+        <tr>
+          <td>Wires</td>
+          <td>1 set</td>
+          <td>Adafruit</td>
+          <td class="num">$9.95</td>
+        </tr>
+
+        <tr>
+          <td>Protoboard</td>
+          <td>15-pack</td>
+          <td>Amazon</td>
+          <td class="num">$7.99</td>
+        </tr>
+
+        <tr>
+          <td>Solder</td>
+          <td>5 g</td>
+          <td>Adafruit</td>
+          <td class="num">$2.75</td>
+        </tr>
+
+        <tr>
+          <td>PLA filament</td>
+          <td>500 g</td>
+          <td>Micro Center</td>
+          <td class="num">$4.00</td>
+        </tr>
+
+        <tr>
+          <td>Elastic cord</td>
+          <td>1 pack</td>
+          <td>Walmart</td>
+          <td class="num">$3.24</td>
+        </tr>
+
+        <tr>
+          <td>Fishing line</td>
+          <td>1 spool</td>
+          <td>Amazon</td>
+          <td class="num">$5.99</td>
+        </tr>
+
+        <tr>
+          <td>6 V battery holder</td>
+          <td>1</td>
+          <td>DigiKey</td>
+          <td class="num">$2.95</td>
+        </tr>
+
+        <tr>
+          <td>1.5 V alkaline AA batteries</td>
+          <td>10-pack / 4 used</td>
+          <td>Target</td>
+          <td class="num">$7.99</td>
+        </tr>
+
+        <tr>
+          <td>Dealworthy USB-A to Micro-USB cable (3 ft)</td>
+          <td>1</td>
+          <td>Target</td>
+          <td class="num">$5.99</td>
+        </tr>
+
+        <tr>
+          <td>Series diode</td>
+          <td>1</td>
+          <td>DigiKey</td>
+          <td class="num">$0.47</td>
+        </tr>
+      </tbody>
+
+      <tfoot>
+        <tr>
+          <td colspan="3"><strong>Estimated total before tax
+          and shipping</strong></td>
+          <td class="num"><strong>$141.11</strong></td>
+        </tr>
+      </tfoot>
+    </table>
   </div>
 
-  <p>Five servos are priced in the purchasing list, although
-  the final assembly uses four. The estimated cost of purchasing
-  all components required to reproduce our prosthetic hand is
-  $142.71 before tax and shipping, approximately 29% below our
-  $200 cost objective. This estimate assumes access to a 3D
-  printer and basic assembly tools.</p>
+  <p>Although the final assembly uses four servos and four
+  AA batteries, the total includes the purchase price of
+  five servos and a ten-pack of batteries. The estimated
+  cost of reproducing our prosthetic hand is $141.11 before
+  tax and shipping, approximately 29% below our original
+  $200 cost objective. This estimate assumes access to a
+  3D printer and basic assembly tools.</p>
 
-  <p><small>* Estimated component prices.</small></p>
 </section>
-
 <!-- ======================= IMPACT ======================= -->
 <section id="impact">
 <h2>Impact</h2>
