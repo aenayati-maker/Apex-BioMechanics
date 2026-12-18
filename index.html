@@ -266,7 +266,7 @@ pre{overflow:auto} .refs a{overflow-wrap:anywhere} .media-figure video{max-heigh
 <p class="objective">Can a prosthetic hand controlled by surface EMG from a single forearm muscle site perform a reliable grabbing motion, be reproduced for around $200 in purchased materials, and be documented well enough for someone with limited engineering experience to build it?</p>
 <p>We chose a roughly $200 reproduction target based on the $100–400 range reported for DIY myoelectric hands<sup class="cite"><a href="#r2">[2]</a></sup> and the low-cost examples in our prior work<sup class="cite"><a href="#r3">[3]</a>, <a href="#r4">[4]</a></sup>. Our original team purchasing limit was $105 because we had access to stockroom components and a 3D printer. The <a href="#budget">bill of materials</a> lists the estimated cost of purchasing the components needed to build our hand, excluding tax and shipping.</p>
 <div class="table-wrap"><table><thead><tr><th>Objectives</th><th>Constraints</th></tr></thead><tbody>
-  <tr><td><ul><li>Maximize grip strength</li><li>Maximize comfort for the user</li><li>Minimize signal delay from muscle contraction to prosthetic movement</li><li>Maximize reproducibility of the build from our published tutorials</li><li>Minimize total cost</li></ul></td><td><ul><li>Must be safe for users (no exposed pinch points and only gel EMG electrodes)</li><li>Must be sized and designed for adults over 18</li></ul></td></tr>
+  <tr><td><ul><li>Maximize grip strength</li><li>Minimize signal delay from muscle contraction to prosthetic movement</li><li>Maximize reproducibility of the build from our published tutorials</li><li>Minimize total cost</li></ul></td><td><ul><li>Must be safe for users (no exposed pinch points and only gel EMG electrodes)</li><li>Must be sized and designed for adults over 18</li></ul></td></tr>
   </tbody></table></div><h3>Functions</h3><ul><li>Sense and condition muscle activity from one forearm site.</li><li>Calibrate the signal to the user and distinguish flexion from relaxation.</li><li>Supply power to the sensor, controller and servos.</li><li>Open, close and hold the hand in response to muscle activation.</li></ul>
 </section>
 
@@ -643,14 +643,6 @@ engineering experience could reproduce our design.</p>
         <td>Partially. The hand struggled to retain
         thin and heavy objects. Grip force was not
         measured directly.</td>
-      </tr>
-
-      <tr>
-        <td>Maximize comfort for the user</td>
-        <td>We used noninvasive gel electrodes and
-        implemented automatic calibration.</td>
-        <td>Not evaluated. We did not formally assess
-        user comfort or prolonged wearability.</td>
       </tr>
 
       <tr>
