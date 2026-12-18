@@ -679,12 +679,36 @@ experience could reproduce our design.</p>
 </section>
 <!-- ======================= IMPACT ======================= -->
 <section id="impact">
-<h2>Impact</h2>
-<p>The main purpose of our project is to make learning about myoelectric prostheses more accessible. We provide a low-cost example, explain the biology and engineering behind it, and document the build so students, educators and future designers can modify the hand rather than starting from scratch.</p>
-<p>Although cost is a barrier to prosthesis use, a review of upper-limb prosthesis abandonment identified comfort, weight and functional limitations as additional factors<sup class="cite"><a href="#r47">[47]</a></sup>. Our current hand demonstrates that affordable electronics can be used to control a prosthetic hand, but we have not demonstrated its ability to improve someone's daily life. We hope our open design serves as a starting point for people to learn about myoelectric prosthetics, improve grip and wearability, and raise awareness of the barriers to accessing prosthetic devices.</p>
+  <h2>Impact</h2>
+
+  <p>The main purpose of our project is to make learning
+  about myoelectric prostheses more accessible. At an
+  estimated reproduction cost of $141.11, our design
+  falls within the lower end of the $100–400 range
+  reported for DIY myoelectric hands. Furthermore, by providing step-by-step
+  assembly instructions, publicly available code and
+  automatic EMG calibration, we aimed to reduce
+  the technical experience required to build and
+  operate a myoelectric hand.</p>
+
+  <p>Our website explains the biology and engineering
+  behind the hand so that students, educators and
+  future designers are able to form an understanding on how the hand works so that they may be able
+  modify and improve upon our design.</p>
+
+  <p>Although cost is a barrier to prosthesis use, a
+  review of upper-limb prosthesis abandonment identified
+  comfort, weight and functional limitations as additional
+  factors<sup class="cite"><a href="#r47">[47]</a></sup>.
+  Our current hand demonstrates that affordable electronics
+  can be used to control a prosthetic hand, but we have
+  not demonstrated its ability to improve someone's daily
+  life. We hope our open design serves as a starting
+  point for people to learn about myoelectric prosthetics,
+  improve grip and wearability, and raise awareness of
+  the barriers to accessing prosthetic devices.</p>
 
 </section>
-
 <!-- ======================= FUTURE ======================= -->
 <section id="future">
 <h2>Future work and limitations</h2>
@@ -734,6 +758,16 @@ adjusted.</p>
    
 <h3>Learning new movements</h3>
 <p>Surface EMG amplitude generally increases with activation, but the relationship to muscle force is affected by posture, fatigue, contraction type and electrode placement<sup class="cite"><a href="#r11">[11]</a>, <a href="#r12">[12]</a></sup>. We would first test proportional closure, mapping normalized activation to a commanded position rather than simply open or closed; this would not by itself control grip force. To regulate force we would add a force sensor and feedback. For multiple grip patterns, we would add a second EMG channel and evaluate classifiers using appropriately sampled EMG signals. Earlier work classified multiple grips from a small number of channels and demonstrated embedded classification<sup class="cite"><a href="#r51">[51]</a>, <a href="#r52">[52]</a>, <a href="#r53">[53]</a>, <a href="#r54">[54]</a></sup>. We would compare it with simpler two-channel control before adopting machine learning.</p>
+<h3>Evaluating reproducibility</h3>
+<p>One of our original objectives was to develop a
+prosthetic hand that someone with limited engineering
+experience could reproduce. If we had more time, we would ask students with limited
+engineering experience to build the hand using only
+our website. We would record how long assembly took,
+which steps required additional assistance and whether
+they could successfully calibrate and operate the hand.
+We would then use their feedback to improve our
+instructions.</p>
 <h3>Make the device wearable</h3>
 <p>We would design a forearm mount with clinical input, enclose pinch points, validate electrical safety and assess comfort and mass distribution. Fingertip force sensors driving vibrotactile feedback could give the user information about contact<sup class="cite"><a href="#r51">[51]</a>, <a href="#r55">[55]</a></sup>. Any testing with people with limb differences would require appropriate ethical approval, safety validation and clinical involvement.</p>
 
