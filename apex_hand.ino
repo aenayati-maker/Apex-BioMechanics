@@ -61,8 +61,8 @@ const float    MIN_RANGE = 60.0;  // flex must beat rest by this many ADC counts
 // Normalized signal: 0 = resting, 1 = calibrated max flex.
 // Hysteresis: close above ON, only reopen below OFF, so the hand
 // doesn't chatter when the signal hovers near one threshold.
-const float    ON_THRESHOLD  = 0.20;
-const float    OFF_THRESHOLD = 0.15;
+const float    ON_THRESHOLD  = 0.15;
+const float    OFF_THRESHOLD = 0.07;
 const uint32_t DEBOUNCE_MS   = 30;   // state must hold this long to switch
 
 // ---------------------------- Motion ---------------------------------
