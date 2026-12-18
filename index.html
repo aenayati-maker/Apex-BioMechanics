@@ -692,7 +692,27 @@ engineering experience could reproduce our design.</p>
 <p>We would test the 15%/7% thresholds on new users and compare unintended closures, premature releases and required effort. We would log timestamps for each cue, normalized EMG, grip command and observed motion; calculate opening and closing delay separately for each participant; then test a shorter smoothing window and different servo speeds. This would establish whether response time varies between users and whether faster settings reduce stability.</p>
 <h3>Increase grip strength and versatility</h3>
 <p>We attempted to increase gripping capability by adding inexpensive servos, but the motors did not always close together. We would test a stronger motor driving several tendons through a differential mechanism, such as a whiffletree, which distributes tendon travel across fingers as they make contact<sup class="cite"><a href="#r49">[49]</a></sup>. Yale's single-actuator hand demonstrates how this approach can support multiple grasps<sup class="cite"><a href="#r50">[50]</a></sup>. It also requires space and careful tension calibration. A larger, repositionable thumb could improve opposition for thin objects. We would compare designs with measured pulley radii, a force gauge and repeated tests of objects with controlled mass, diameter and surface friction rather than changing all three at once.</p>
-<h3>Beyond binary control</h3>
+<h3>Muscle fatigue and signal variability</h3>
+
+<p>Our current design requires the user to continuously
+contract their forearm muscles to maintain a grasp.
+Although the hand remained closed throughout all three
+60-second trials, we did not evaluate how tiring this
+would be over longer periods of use. Additionally,
+changes in electrode placement, sweat and muscle fatigue
+could affect the EMG signal and require recalibration.
+In the future, we would modify the code so that the user could squeeze once to close the hand and squeeze again to open it. This would allow the user to hold an object without continuously contracting their muscles.</p>
+
+<h3>Mechanical durability and battery life</h3>
+<p>We did not evaluate how the hand would perform after
+repeated use over an extended period of time. The fishing
+line and elastic cord could stretch or wear down,
+affecting how fully the fingers open and close. In the future, we would
+conduct repeated opening and closing tests to determine
+how frequently these components need to be replaced or
+adjusted.</p>
+   
+<h3>Learning new movements</h3>
 <p>Surface EMG amplitude generally increases with activation, but the relationship to muscle force is affected by posture, fatigue, contraction type and electrode placement<sup class="cite"><a href="#r11">[11]</a>, <a href="#r12">[12]</a></sup>. We would first test proportional closure, mapping normalized activation to a commanded position rather than simply open or closed; this would not by itself control grip force. To regulate force we would add a force sensor and feedback. For multiple grip patterns, we would add a second EMG channel and evaluate classifiers using appropriately sampled EMG signals. Earlier work classified multiple grips from a small number of channels and demonstrated embedded classification<sup class="cite"><a href="#r51">[51]</a>, <a href="#r52">[52]</a>, <a href="#r53">[53]</a>, <a href="#r54">[54]</a></sup>. We would compare it with simpler two-channel control before adopting machine learning.</p>
 <h3>Make the device wearable</h3>
 <p>We would design a forearm mount with clinical input, enclose pinch points, validate electrical safety and assess comfort and mass distribution. Fingertip force sensors driving vibrotactile feedback could give the user information about contact<sup class="cite"><a href="#r51">[51]</a>, <a href="#r55">[55]</a></sup>. Any testing with people with limb differences would require appropriate ethical approval, safety validation and clinical involvement.</p>
