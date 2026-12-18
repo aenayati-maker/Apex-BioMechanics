@@ -448,7 +448,7 @@ hand to achieve its intended range of motion.</p>
 <p>Our biggest improvement didn’t come from more complicated signal processing. It came from making the hand easy to calibrate for each person and from testing on several people to choose the thresholds. After we lowered the thresholds to 15% and 7%, the hand stayed closed much more reliably for all three of us. Because we only tested three people, the thresholds should be checked on more users before assuming they work for everyone.</p>
 <p>The hand’s mechanics, not its control, were the main limit. The hand opened and closed correctly every time, but could only reliably hold five of the eight objects. Our tendon-force estimate shows why motor strength and pulley size matter, but motor strength alone may not explain why the spray bottle failed: thumb position, tendon tightness, friction and the fingers closing at slightly different times also affect grip. Earlier student hands also used thresholds to open and close<sup class="cite"><a href="#r29">[29]</a></sup>, but since they tested different objects in different ways, we can’t say our grip is stronger. What our project adds is the automatic calibration and a fully documented build that others can follow, not a hand that outperforms clinical or research devices.</p>
 <h3>Evaluation of our objectives</h3>
-<div class="table-wrap"><table><thead><tr><th>Objective</th><th>What we found</th><th>Did we meet it?</th></tr></thead><tbody><tr><td>Maximize grip strength</td><td>Held 5 of 8 objects every time (16 of 24 grabs); opened and closed correctly 15/15 times; stayed closed for a full minute 3/3 times</td><td>Partly. The hand can grab, but it struggles with thin and heavy objects. We didn’t measure grip force directly.</td></tr><tr><td>Maximize comfort for the user</td><td>Uses stick-on gel electrodes (nothing goes under the skin) and calibrates itself</td><td>Not tested. We didn’t formally ask users about comfort.</td></tr><tr><td>Minimize signal delay</td><td>The full-close command took an average of 0.539 s after the signal crossed the threshold.</td><td>Partly evaluated. We didn’t measure the delay from muscle activation to the first finger movement or the physical closing time.</td></tr><tr><td>Maximize reproducibility</td><td>CAD files, code, wiring and build instructions are all public</td><td>Yes, documented, but no one outside our team has built it yet.</td></tr><tr><td>Minimize total cost</td><td>The priced parts cost $123.71 before tax and shipping. Our team spent $101.98.</td><td>The subtotal is below $200. We need prices for the remaining four items to confirm the full build cost.</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Objective</th><th>What we found</th><th>Did we meet it?</th></tr></thead><tbody><tr><td>Maximize grip strength</td><td>Held 5 of 8 objects every time (16 of 24 grabs); opened and closed correctly 15/15 times; stayed closed for a full minute 3/3 times</td><td>Partly. The hand can grab, but it struggles with thin and heavy objects. We didn’t measure grip force directly.</td></tr><tr><td>Maximize comfort for the user</td><td>Uses stick-on gel electrodes (nothing goes under the skin) and calibrates itself</td><td>Not tested. We didn’t formally ask users about comfort.</td></tr><tr><td>Minimize signal delay</td><td>The full-close command took an average of 0.539 s after the signal crossed the threshold.</td><td>Partly evaluated. We didn’t measure the delay from muscle activation to the first finger movement or the physical closing time.</td></tr><tr><td>Maximize reproducibility</td><td>CAD files, code, wiring and build instructions are all public</td><td>Yes, documented, but no one outside our team has built it yet.</td></tr><tr><td>Minimize total cost</td><td>The priced parts cost $142.71 before tax and shipping. Our team spent $101.98.</td><td>The subtotal is below $200. We need prices for the remaining four items to confirm the full build cost.</td></tr></tbody></table></div>
 </section>
 
 <section id="budget">
@@ -465,12 +465,53 @@ hand to achieve its intended range of motion.</p>
   <tr><td>PLA filament</td><td>500 g</td><td>Micro Center</td><td class="num">$4.00</td></tr>
   <tr><td>Elastic cord</td><td>1 pack</td><td>Walmart</td><td class="num">$3.24</td></tr>
   <tr><td>Fishing line</td><td>1 spool</td><td>Amazon</td><td class="num">$5.99</td></tr>
-  <tr><td>6 V battery supply for the four servos and Teensy</td><td>1</td><td>—</td><td class="num">Unpriced</td></tr>
-  <tr><td>USB data cable for the Teensy 3.2 (Micro-B)</td><td>1</td><td>—</td><td class="num">Unpriced</td></tr>
-  <tr><td>Series diode</td><td>1</td><td>—</td><td class="num">Unpriced</td></tr>
-  <tr><td>Mounting fasteners</td><td>1 set</td><td>—</td><td class="num">Unpriced</td></tr>
-  </tbody><tfoot><tr><td colspan="3">Subtotal of priced parts before tax and shipping</td><td class="num">$123.71</td></tr></tfoot></table></div>
-  <p>We priced five servos and used four in the hand. The $123.71 subtotal excludes the four unpriced items above. We assumed the builder already has access to a 3D printer and tools.</p>
+  <tr>
+    <td>6 V battery supply (holder and four AA batteries)</td>
+    <td>1 set</td>
+    <td><a href="https://www.adafruit.com/search?q=4%20AA%20battery%20holder">Adafruit</a>
+    and <a href="https://www.target.com/s?searchTerm=AA+alkaline+4+pack">Target</a></td>
+    <td class="num">$8.00*</td>
+  </tr>
+
+  <tr>
+    <td>USB data cable for the Teensy 3.2 (Micro-B)</td>
+    <td>1</td>
+    <td><a href="https://www.adafruit.com/product/592">Adafruit</a></td>
+    <td class="num">$5.00*</td>
+  </tr>
+
+  <tr>
+    <td>Series diode</td>
+    <td>1</td>
+    <td><a href="https://www.digikey.com/en/products/result?keywords=6A10">DigiKey</a></td>
+    <td class="num">$1.00*</td>
+  </tr>
+
+  <tr>
+    <td>Mounting fasteners</td>
+    <td>1 set</td>
+    <td><a href="https://www.amazon.com/s?k=small+metric+screws+and+nuts+kit">Amazon</a></td>
+    <td class="num">$5.00*</td>
+  </tr>
+
+  </tbody>
+  <tfoot>
+    <tr>
+      <td colspan="3">Estimated total before tax and shipping</td>
+      <td class="num">$142.71</td>
+    </tr>
+  </tfoot>
+  </table>
+  </div>
+
+  <p>Five servos are priced in the purchasing list, although
+  the final assembly uses four. The estimated cost of purchasing
+  all components required to reproduce our prosthetic hand is
+  $142.71 before tax and shipping, approximately 29% below our
+  $200 cost objective. This estimate assumes access to a 3D
+  printer and basic assembly tools.</p>
+
+  <p><small>* Estimated component prices.</small></p>
 </section>
 
 <!-- ======================= IMPACT ======================= -->
