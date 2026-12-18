@@ -246,6 +246,7 @@ pre{overflow:auto} .refs a{overflow-wrap:anywhere} .media-figure video{max-heigh
       
       <li><a href="#results">Experimental results</a></li>
       <li><a href="#budget">Bill of materials</a></li>
+      <li><a href="#discussion">Discussion of results</a></li>
       <li><a href="#impact">Impact</a></li>
       <li><a href="#future">Limitations and future work</a></li>
       <li><a href="#build">Build it yourself</a></li>
@@ -326,7 +327,7 @@ pre{overflow:auto} .refs a{overflow-wrap:anywhere} .media-figure video{max-heigh
 <ul><li><strong>Sense.</strong> Gel electrodes on the forearm pick up muscle signals. The MyoWare 2.0 amplifies, filters, rectifies and smooths these signals.</li>
 <li><strong>Sample.</strong> All code is written in C++ with Arduino. A hardware timer reads the analog pin (A0) 1,000 times per second with 12-bit resolution.</li>
 <li><strong>Smooth.</strong> A 100 ms moving average reduces remaining fluctuations in the sensor output.</li>
-<li><strong>Calibrate.</strong> When the code is first run, the user relaxes for three seconds to record a resting baseline and then flexes as hard as they can for three seconds to record a maximum flex reference. The code excludes the first 700 ms of each phase,then records the average signal at rest and the highest signal during flexion. The signal is then scaled from 0% (rest) to 100% (maximum flex) using the following equation.<div class="objective">Normalized EMG (%) = 100 × (smoothed signal − rest) / (maximum flex − rest)</div>The value is clipped to 0–100% and measures relative EMG amplitude. If the calibration range is too small, the user is prompted to check the electrodes and repeat calibration. Pressing <code>c</code> allows the user to recalibrate when needed.</li>
+<li><strong>Calibrate.</strong> When the code is first run, the user relaxes for three seconds to record a resting baseline and then flexes as hard as they can for three seconds to record a maximum flex reference. The code excludes the first 700 ms of each phase, then records the average signal at rest and the highest signal during flexion. The signal is then scaled from 0% (rest) to 100% (maximum flex) using the following equation.<div class="objective">Normalized EMG (%) = 100 × (smoothed signal − rest) / (maximum flex − rest)</div>The value is clipped to 0–100% and measures relative EMG amplitude. If the calibration range is too small, the user is prompted to check the electrodes and repeat calibration. Pressing <code>c</code> allows the user to recalibrate when needed.</li>
 <li><strong>Decide.</strong> Every 10 ms, the software compares the normalized signal to the thresholds. Above 15%, the hand is told to close, and below 7%, the hand is told to open. Between these values it keeps its current state (open or closed). The threshold must be crossed for 30 ms before the command changes, which helps filter out brief spikes.</li>
 <li><strong>Actuate.</strong> Four servos pull the tendons to close the fingers. We limited how quickly the servo commands change, giving it a transition time of about half a second so that the fingers do not simply snap shut.</li>
 </ul><h4 id="thresholds">Choosing the open and close thresholds</h4>
@@ -334,7 +335,7 @@ pre{overflow:auto} .refs a{overflow-wrap:anywhere} .media-figure video{max-heigh
 <p>We chose these starting values for three reasons. First, the closing threshold had to sit above resting noise. One way to detect muscle activity is to set a threshold a few standard deviations above the resting signal<sup class="cite"><a href="#r40">[40]</a></sup>. In our early tests the resting signal stayed below about 10%, so we set the closing threshold at 20%. Second, the threshold had to be low enough to reach and hold without a maximal squeeze. The time a person can hold a contraction drops sharply as effort increases<sup class="cite"><a href="#r41">[41]</a></sup>, and researchers have studied how calibration affects control of a myoelectric hand at different effort levels<sup class="cite"><a href="#r42">[42]</a></sup>. Third, we set the reopening threshold 5 percentage points lower, at 15%, so that small fluctuations in the signal during a hold would not make the hand flicker open and closed.</p>
 <p>To test these values, each team member completed five flex/relax cycles after their own automatic calibration. Figure 3 shows the normalized EMG signal (blue) and the commanded hand closure (red). In Amy’s five cycles, the command remained fully closed while she flexed. Alex and Dylan had several dips in the command during sustained flexion. Their held signal was often only 15–25% of their maximum, so small drops took it below the 15% opening threshold even though they were still trying to grasp.</p>
 <figure id="initial-plot"><img src="images/initial-thresholds.png" alt="Three participant plots showing normalized EMG as a blue line and hand closure command as a red line; Alex and Dylan have dips during contractions." loading="lazy"><figcaption>Figure 3. Initial threshold test (20% close, 15% open). The hand was commanded to close fully during each contraction, but briefly began to reopen during several of Alex’s and Dylan’s trials. The red line shows the position commanded by the software, not the actual position of the fingers.</figcaption>
-</figure><p>We used these recordings to adjust the thresholds. The resting signal occasionally reached about 9%, while the signal during a user’s sustained flexion sometimes dipped to about 10%. We lowered the closing threshold to 15% so that all three team members could command the hand to grasp without having to flex as hard, while keeping it above the observed resting range. We lowered the opening threshold to 7% so that a small drop in muscle activation would not cause the hand to reopen during a grasp. We then retested the same three team members with these settings (<a href="#final-plot">Figure 5</a>), and all 15 intended open-and-close cycles were completed. Since a resting signal above 7% may also delay opening, these values should be checked when setting up the hand for a new user.</p>
+</figure><p>We used these recordings to adjust the thresholds. The resting signal occasionally reached about 9%, while the signal during a user’s sustained flexion sometimes dipped to about 10%. We lowered the closing threshold to 15% so that all three team members could command the hand to grasp without having to flex as hard, while keeping it above the observed resting range. We lowered the opening threshold to 7% so that a small drop in muscle activation would not cause the hand to reopen during a grasp. We then retested the same three team members with these settings (<a href="#final-plot">Figure 4</a>), and all 15 intended open-and-close cycles were completed. Since a resting signal above 7% may also delay opening, these values should be checked when setting up the hand for a new user.</p>
 <h4 id="running-software">Setting up and running the code</h4>
 <ol><li>Install the Arduino IDE and Teensy board support (Teensyduino). Download the <a href="https://github.com/aenayati-maker/Apex-BioMechanics-">GitHub repository</a> and open <code>apex_hand/apex_hand.ino</code>.</li>
 <li>With the skin electrodes disconnected, wire the system as <a href="#wiring">shown in Wiring</a> and check that the servos move on the hand without binding. Connect the Teensy using a USB data cable. In Arduino IDE, select Tools → Board → Teensy 3.2 and the matching port. Verify and upload the sketch.</li>
@@ -349,7 +350,7 @@ pre{overflow:auto} .refs a{overflow-wrap:anywhere} .media-figure video{max-heigh
 <li>Change the values below in the sketch, upload with the electrodes disconnected, and recalibrate. Test each user again, and count unwanted opens and closes as well as successful ones.</li>
 </ol><pre><code>// Final reported threshold settings (normalized 0–1)
 const float ON_THRESHOLD  = 0.15;
-const float OFF_THRESHOLD = 0.07;</code></pre><p>The goal is to clearly separate flexing from relaxing without false triggers (do not simply  make the thresholds as low as possible).</p>
+const float OFF_THRESHOLD = 0.07;</code></pre><p>The goal is to clearly separate flexing from relaxing without false triggers (do not simply make the thresholds as low as possible).</p>
 <h3 id="mechanical-design">Mechanical design</h3>
 <h4>Tendon mechanism and motor selection</h4>
 <p>Like most low-cost 3D-printed hands, ours moves its fingers
@@ -418,7 +419,7 @@ hand to achieve its intended range of motion.</p>
 <h2>Experimental results</h2>
 <p>These are the results of the evaluation tests described above:</p>
 <div class="comparison"><div class="metric-panel"><strong>15/15</strong><span>Completed flex/relax cycles (3 participants)</span></div><div class="metric-panel"><strong>1/15</strong><span>Partial false close during 15 cycles (3 participants)</span></div><div class="metric-panel"><strong>3/3</strong><span>Reported uninterrupted 60-second holds</span></div><div class="metric-panel"><strong>5/8</strong><span>Objects retained in all three attempts</span></div><div class="metric-panel" style="grid-column:1/-1"><strong>16/24</strong><span>Total successful object-retention attempts</span></div></div><h3>Repeated control after threshold adjustment</h3>
-<figure id="final-plot"><img src="images/final-thresholds.png" alt="Three final test traces; five sustained closure commands for each participant, and a brief additional activation around 22 seconds in participant 2." loading="lazy"><figcaption>Figure 5. The same test repeated with the new thresholds (close at 15%, reopen at 7%). Blue is the muscle signal and red is the command telling the hand to close. Each person squeezed and relaxed five times. Compared with Figure 3, the red line stays flat at the top during each squeeze, showing that the controller kept telling the hand to stay closed.</figcaption>
+<figure id="final-plot"><img src="images/final-thresholds.png" alt="Three final test traces; five sustained closure commands for each participant, and a brief additional activation around 22 seconds in participant 2." loading="lazy"><figcaption>Figure 4. The same test repeated with the new thresholds (close at 15%, reopen at 7%). Blue is the muscle signal and red is the command telling the hand to close. Each person squeezed and relaxed five times. Compared with Figure 3, the red line stays flat at the top during each squeeze, showing that the controller kept telling the hand to stay closed.</figcaption>
 </figure><p>All 15 open-and-close tests worked (100%), above our 80% target. Compared with our first test (<a href="#initial-plot">Figure 3</a>), the hand stayed closed much more steadily while people were squeezing.</p>
 <p>Around 22 seconds, Participant 2’s plot shows a brief rise in the red line during what should have been a rest period. We counted this as one false close in 15 cycles. However, since the hand only twitched and did not fully close, we counted the intended cycle as complete.</p>
 <h3 id="response-time">Response time</h3>
@@ -447,101 +448,9 @@ close once it detected a squeeze.</p>
     <tr><th scope="row">Powerwash spray bottle<a class="object-photo" href="objects/powerwash-spray-bottle.png" target="_blank" rel="noopener" aria-label="View full-size photo of the powerwash spray bottle in a new tab"><img src="objects/powerwash-spray-bottle.png" loading="lazy" alt="Powerwash spray bottle"></a></th><td><span>106 long, 54 wide</span><span>248 high</span></td><td class="num">580</td><td class="num">0/3</td><td>Fingers closed around the bottle but could not lift it</td></tr>
     </tbody>
     <tfoot><tr><td colspan="3">All object trials</td><td class="num">16/24</td><td>5 of 8 objects held every time</td></tr></tfoot>
-    </table></div><p>The hand held five of the eight objects every time and succeeded in 16 of 24 attempts overall (67%). The pencil slipped between the fingers, and the remote slipped unless we positioned it carefully. The fingers wrapped around the spray bottle, the heaviest object, but couldn’t lift it. Because the objects differed in weight, shape and texture, we couldn’t isolate the effect of weight on grip.</p>
+    </table></div><p>The hand held five of the eight objects every time and succeeded in 16 of 24 attempts overall (67%). The pencil slipped between the fingers, and the remote slipped unless we positioned it carefully. The fingers wrapped around the spray bottle, the heaviest object, but couldn’t lift it.</p>
 <figure class="media-figure" id="demo"><video controls playsinline class="video" preload="metadata" poster="videos/demo.jpg" src="videos/demo.mp4" aria-label="demo"></video><figcaption>Demonstration of the completed physical hand responding to forearm activation. See how the fingers move in our <a href="#mechanical-video">mechanical design video</a>. <a href="videos/demo.mp4">Open video</a></figcaption>
 </figure>
-
-<h3 id="discussion">Discussion of results</h3>
-
-<p>Overall, we were successful in developing a low-cost
-EMG-controlled prosthetic hand that could reliably open
-and close in response to muscle activation. By implementing
-automatic calibration, we were able to account for differences
-in muscle activity between the three people we tested.
-After lowering the closing and opening thresholds to 15%
-and 7%, respectively, all 15 intended open-and-close cycles
-were successful, exceeding our initial objective of 80%.</p>
-
-<p>However, although the hand responded reliably to muscle
-activation, its ability to grasp different objects was
-limited by its mechanical design. For example, the hand
-successfully held a 130 g beanbag ball in all three trials
-but failed to hold a 5 g mechanical pencil in any of the
-three trials. This suggests that the shape and dimensions
-of an object, in addition to its weight, influence the
-hand's ability to maintain a grasp. Improving thumb
-opposition and finger closure could allow the hand to
-grasp a wider variety of everyday objects.</p>
-
-<p>At an estimated reproduction cost of $142.11, we met
-our objective of developing a prosthetic hand for under
-$200. Although we have made our CAD files, code, wiring
-diagrams and assembly instructions publicly available,
-further testing with individuals outside our team is
-needed to determine how easily someone with limited
-engineering experience could reproduce our design.</p>
-
-<h3>Evaluation of our objectives</h3>
-
-<div class="table-wrap">
-  <table>
-    <thead>
-      <tr>
-        <th>Objective</th>
-        <th>What we found</th>
-        <th>Did we meet it?</th>
-      </tr>
-    </thead>
-
-    <tbody>
-      <tr>
-        <td>Maximize grip strength</td>
-        <td>The hand successfully held five of eight
-        objects in all three trials, with 16 successful
-        grasps out of 24 attempts (67%).</td>
-        <td>Partially. The hand struggled to retain
-        thin and heavy objects. Grip force was not
-        measured directly.</td>
-      </tr>
-
-      <tr>
-        <td>Maximize comfort for the user</td>
-        <td>We used noninvasive gel electrodes and
-        implemented automatic calibration.</td>
-        <td>Not evaluated. We did not formally assess
-        user comfort or prolonged wearability.</td>
-      </tr>
-
-      <tr>
-        <td>Minimize signal delay</td>
-        <td>The average time between the EMG signal
-        crossing the threshold and the full-close motor
-        command was 0.539 s.</td>
-        <td>Partially evaluated. We did not independently
-        measure the delay between muscle activation and
-        physical movement of the fingers.</td>
-      </tr>
-
-      <tr>
-        <td>Maximize reproducibility</td>
-        <td>We publicly documented the CAD files,
-        electrical circuit, software, calibration
-        procedures and assembly instructions.</td>
-        <td>Partially. The documentation is complete,
-        but no one outside our team has attempted to
-        build it yet.</td>
-      </tr>
-
-      <tr>
-        <td>Minimize total cost</td>
-        <td>The estimated cost of purchasing all
-        components is $142.11 before tax and shipping.</td>
-        <td>Yes. The estimated reproduction cost is
-        approximately 31% below our $200 target.</td>
-      </tr>
-    </tbody>
-  </table>
-</div>
 </section>
 
 <section id="budget">
@@ -680,6 +589,100 @@ engineering experience could reproduce our design.</p>
   $200 cost objective. This estimate assumes access to a
   3D printer and basic assembly tools.</p>
 
+</section>
+
+<section id="discussion">
+<h2>Discussion of results</h2>
+
+<p>Overall, we were successful in developing a low-cost
+EMG-controlled prosthetic hand that could reliably open
+and close in response to muscle activation. By implementing
+automatic calibration, we were able to account for differences
+in muscle activity between the three people we tested.
+After lowering the closing and opening thresholds to 15%
+and 7%, respectively, all 15 intended open-and-close cycles
+were successful, exceeding our initial objective of 80%.</p>
+
+<p>However, although the hand responded reliably to muscle
+activation, its ability to grasp different objects was
+limited by its mechanical design. For example, the hand
+successfully held a 130 g beanbag ball in all three trials
+but failed to hold a 5 g mechanical pencil in any of the
+three trials. This suggests that the shape and dimensions
+of an object, in addition to its weight, influence the
+hand's ability to maintain a grasp. Because the objects differed in weight, shape and texture, we couldn’t isolate the effect of weight on grip. Improving thumb
+opposition and finger closure could allow the hand to
+grasp a wider variety of everyday objects.</p>
+
+<p>At an estimated reproduction cost of $141.11, we met
+our objective of developing a prosthetic hand for under
+$200. Although we have made our CAD files, code, wiring
+diagrams and assembly instructions publicly available,
+further testing with individuals outside our team is
+needed to determine how easily someone with limited
+engineering experience could reproduce our design.</p>
+
+<h3>Evaluation of our objectives</h3>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Objective</th>
+        <th>What we found</th>
+        <th>Did we meet it?</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr>
+        <td>Maximize grip strength</td>
+        <td>The hand successfully held five of eight
+        objects in all three trials, with 16 successful
+        grasps out of 24 attempts (67%).</td>
+        <td>Partially. The hand struggled to retain
+        thin and heavy objects. Grip force was not
+        measured directly.</td>
+      </tr>
+
+      <tr>
+        <td>Maximize comfort for the user</td>
+        <td>We used noninvasive gel electrodes and
+        implemented automatic calibration.</td>
+        <td>Not evaluated. We did not formally assess
+        user comfort or prolonged wearability.</td>
+      </tr>
+
+      <tr>
+        <td>Minimize signal delay</td>
+        <td>The average time between the EMG signal
+        crossing the threshold and the full-close motor
+        command was 0.539 s.</td>
+        <td>Partially evaluated. We did not independently
+        measure the delay between muscle activation and
+        physical movement of the fingers.</td>
+      </tr>
+
+      <tr>
+        <td>Maximize reproducibility</td>
+        <td>We publicly documented the CAD files,
+        electrical circuit, software, calibration
+        procedures and assembly instructions.</td>
+        <td>Partially. The documentation is complete,
+        but no one outside our team has attempted to
+        build it yet.</td>
+      </tr>
+
+      <tr>
+        <td>Minimize total cost</td>
+        <td>The estimated cost of purchasing all
+        components is $141.11 before tax and shipping.</td>
+        <td>Yes. The estimated reproduction cost is
+        approximately 29% below our $200 target.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
 </section>
 <!-- ======================= IMPACT ======================= -->
 <section id="impact">
