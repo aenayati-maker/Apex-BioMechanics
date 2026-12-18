@@ -424,7 +424,7 @@ hand to achieve its intended range of motion.</p>
 <div class="table-wrap"><table><thead><tr><th>Servo plugged into Teensy pin</th><th>Open angle</th><th>Closed angle</th></tr></thead><tbody><tr><td>3</td><td>160°</td><td>0°</td></tr><tr><td>4</td><td>0°</td><td>160°</td></tr><tr><td>5</td><td>160°</td><td>0°</td></tr><tr><td>6</td><td>0°</td><td>180°</td></tr></tbody></table></div><p>Some servos are the reverse, opening at 0° and closing at 160° or 180°, because they’re mounted facing the opposite direction. To pull their tendon, they have to turn the other way.</p>
 <p>To set the angles on your own hand:</p>
 <ol><li>Unplug the electrodes from your arm and hold the hand still on a table.</li>
-<li>Check which finger each servo actually moves. One of our servos pulls both the index and ring fingers, so make sure you know which pin controls which finger(s).</li>
+<li>Check which finger each servo moves. One of our servos pulls both the index and ring fingers, so make sure you know which pin controls which finger(s).</li>
 <li>In the code, find <code>OPEN_ANGLE</code> and <code>CLOSED_ANGLE</code>. Start with a smaller range than ours, for example 40° to 120°, so the motors can’t overpull.</li>
 <li>Upload the code and watch each finger open and close. Widen the range a little at a time until each finger fully opens and fully closes.</li>
 <li>Stop widening a finger’s range as soon as it closes completely. If you hear the motor buzzing or straining at the end of its movement, back the angle off by about 10°.</li>
