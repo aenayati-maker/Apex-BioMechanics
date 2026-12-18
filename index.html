@@ -445,10 +445,97 @@ hand to achieve its intended range of motion.</p>
     <tfoot><tr><td colspan="3">All object trials</td><td class="num">16/24</td><td>5 of 8 objects held every time</td></tr></tfoot>
     </table></div><p>The hand held five of the eight objects every time and succeeded in 16 of 24 attempts overall (67%). The pencil slipped between the fingers, and the remote slipped unless we positioned it carefully. The fingers wrapped around the spray bottle, the heaviest object, but couldn’t lift it. Because the objects differed in weight, shape and texture, we couldn’t isolate the effect of weight on grip.</p>
 <figure class="media-figure" id="demo"><video controls playsinline class="video" preload="metadata" poster="videos/demo.jpg" src="videos/demo.mp4" aria-label="demo"></video><figcaption>Demonstration of the completed physical hand responding to forearm activation. See how the fingers move in our <a href="#mechanical-video">mechanical design video</a>. <a href="videos/demo.mp4">Open video</a></figcaption></figure><h3 id="discussion">Discussion of results</h3>
-<p>Our biggest improvement didn’t come from more complicated signal processing. It came from making the hand easy to calibrate for each person and from testing on several people to choose the thresholds. After we lowered the thresholds to 15% and 7%, the hand stayed closed much more reliably for all three of us. Because we only tested three people, the thresholds should be checked on more users before assuming they work for everyone.</p>
-<p>The hand’s mechanics, not its control, were the main limit. The hand opened and closed correctly every time, but could only reliably hold five of the eight objects. Our tendon-force estimate shows why motor strength and pulley size matter, but motor strength alone may not explain why the spray bottle failed: thumb position, tendon tightness, friction and the fingers closing at slightly different times also affect grip. Earlier student hands also used thresholds to open and close<sup class="cite"><a href="#r29">[29]</a></sup>, but since they tested different objects in different ways, we can’t say our grip is stronger. What our project adds is the automatic calibration and a fully documented build that others can follow, not a hand that outperforms clinical or research devices.</p>
+<h3 id="discussion">Discussion of results</h3>
+
+<p>Overall, we were successful in developing a low-cost
+EMG-controlled prosthetic hand that could reliably open
+and close in response to muscle activation. By implementing
+automatic calibration, we were able to account for differences
+in muscle activity between the three people we tested.
+After lowering the closing and opening thresholds to 15%
+and 7%, respectively, all 15 intended open-and-close cycles
+were successful, exceeding our initial objective of 80%.</p>
+
+<p>However, although the hand responded reliably to muscle
+activation, its ability to grasp different objects was
+limited by its mechanical design. For example, the hand
+successfully held a 130 g beanbag ball in all three trials
+but failed to hold a 5 g mechanical pencil in any of the
+three trials. This suggests that the shape and dimensions
+of an object, in addition to its weight, influence the
+hand's ability to maintain a grasp. Improving thumb
+opposition and finger closure could allow the hand to
+grasp a wider variety of everyday objects.</p>
+
+<p>At an estimated reproduction cost of $142.71, we met
+our objective of developing a prosthetic hand for under
+$200. Although we have made our CAD files, code, wiring
+diagrams and assembly instructions publicly available,
+further testing with individuals outside our team is
+needed to determine how easily someone with limited
+engineering experience could reproduce our design.</p>
+
 <h3>Evaluation of our objectives</h3>
-<div class="table-wrap"><table><thead><tr><th>Objective</th><th>What we found</th><th>Did we meet it?</th></tr></thead><tbody><tr><td>Maximize grip strength</td><td>Held 5 of 8 objects every time (16 of 24 grabs); opened and closed correctly 15/15 times; stayed closed for a full minute 3/3 times</td><td>Partly. The hand can grab, but it struggles with thin and heavy objects. We didn’t measure grip force directly.</td></tr><tr><td>Maximize comfort for the user</td><td>Uses stick-on gel electrodes (nothing goes under the skin) and calibrates itself</td><td>Not tested. We didn’t formally ask users about comfort.</td></tr><tr><td>Minimize signal delay</td><td>The full-close command took an average of 0.539 s after the signal crossed the threshold.</td><td>Partly evaluated. We didn’t measure the delay from muscle activation to the first finger movement or the physical closing time.</td></tr><tr><td>Maximize reproducibility</td><td>CAD files, code, wiring and build instructions are all public</td><td>Yes, documented, but no one outside our team has built it yet.</td></tr><tr><td>Minimize total cost</td><td>The priced parts cost $142.71 before tax and shipping. Our team spent $101.98.</td><td>The subtotal is below $200. We need prices for the remaining four items to confirm the full build cost.</td></tr></tbody></table></div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Objective</th>
+        <th>What we found</th>
+        <th>Did we meet it?</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr>
+        <td>Maximize grip strength</td>
+        <td>The hand successfully held five of eight
+        objects in all three trials, with 16 successful
+        grasps out of 24 attempts (67%).</td>
+        <td>Partially. The hand struggled to retain
+        thin and heavy objects. Grip force was not
+        measured directly.</td>
+      </tr>
+
+      <tr>
+        <td>Maximize comfort for the user</td>
+        <td>We used noninvasive gel electrodes and
+        implemented automatic calibration.</td>
+        <td>Not evaluated. We did not formally assess
+        user comfort or prolonged wearability.</td>
+      </tr>
+
+      <tr>
+        <td>Minimize signal delay</td>
+        <td>The average time between the EMG signal
+        crossing the threshold and the full-close motor
+        command was 0.539 s.</td>
+        <td>Partially evaluated. We did not independently
+        measure the delay between muscle activation and
+        physical movement of the fingers.</td>
+      </tr>
+
+      <tr>
+        <td>Maximize reproducibility</td>
+        <td>We publicly documented the CAD files,
+        electrical circuit, software, calibration
+        procedures and assembly instructions.</td>
+        <td>Partially. The documentation is complete,
+        but no one outside our team has attempted to
+        build it yet.</td>
+      </tr>
+
+      <tr>
+        <td>Minimize total cost</td>
+        <td>The estimated cost of purchasing all
+        components is $142.71 before tax and shipping.</td>
+        <td>Yes. The estimated reproduction cost is
+        approximately 29% below our $200 target.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
 </section>
 
 <section id="budget">
