@@ -416,14 +416,19 @@ hand to achieve its intended range of motion.</p>
 <!-- ======================= RESULTS ======================= -->
 <section id="results">
 <h2>Experimental results</h2>
-<p>These are the results of the evaluation tests described above, run after we lowered the thresholds to 15% and 7%. Here are the main results:</p>
+<p>These are the results of the evaluation tests described above:</p>
 <div class="comparison"><div class="metric-panel"><strong>15/15</strong><span>Completed flex/relax cycles (3 participants)</span></div><div class="metric-panel"><strong>1/15</strong><span>Partial false close during 15 cycles (3 participants)</span></div><div class="metric-panel"><strong>3/3</strong><span>Reported uninterrupted 60-second holds</span></div><div class="metric-panel"><strong>5/8</strong><span>Objects retained in all three attempts</span></div><div class="metric-panel" style="grid-column:1/-1"><strong>16/24</strong><span>Total successful object-retention attempts</span></div></div><h3>Repeated control after threshold adjustment</h3>
 <figure id="final-plot"><img src="images/final-thresholds.png" alt="Three final test traces; five sustained closure commands for each participant, and a brief additional activation around 22 seconds in participant 2." loading="lazy"><figcaption>Figure 5. The same test repeated with the new thresholds (close at 15%, reopen at 7%). Blue is the muscle signal and red is the command telling the hand to close. Each person squeezed and relaxed five times. Compared with Figure 3, the red line stays flat at the top during each squeeze, showing that the controller kept telling the hand to stay closed.</figcaption>
 </figure><p>All 15 open-and-close tests worked (100%), above our 80% target. Compared with our first test (<a href="#initial-plot">Figure 3</a>), the hand stayed closed much more steadily while people were squeezing.</p>
-<p>Around 22 seconds, Participant 2’s plot shows a brief rise in the red line during what should have been a rest period. We counted this as one false close in 15 cycles. The hand only moved partway and reopened, so we counted the intended cycle as complete. We didn’t record exactly when we asked each person to squeeze or relax, so we can’t tell whether the movement was intentional.</p>
+<p>Around 22 seconds, Participant 2’s plot shows a brief rise in the red line during what should have been a rest period. We counted this as one false close in 15 cycles. However, since the hand only twitched and did not fully close, we counted the intended cycle as complete.</p>
 <h3 id="response-time">Response time</h3>
-<p>Response time includes the delay between the start of a muscle contraction and the first movement of the hand, and the closing time from fully open to fully closed. Our firmware smooths the signal over 100 ms, requires a squeeze to last 30 ms before acting on it, and is set to close the hand over about 0.5 s. These values are code settings, not measurements of the physical hand.</p>
-<p>We measured the time between the EMG signal crossing the threshold and the controller sending the full-close command to the motors. The mean across trials was <strong>0.539 s</strong>.</p>
+<p>Response time includes the delay between the start of a muscle contraction and the first movement of the hand, and the closing time from fully open to fully closed. To prevent accidental movements, our code averages the muscle signal over 100 milliseconds and checks that the person is flexing for at least 30 milliseconds before responding. We programmed the hand to close in about half a second to keep the movement of the hand while closing smooth.</p>
+<p>We measured the time between the EMG signal crossing the
+threshold and the controller sending the full-close command
+to the motors. The average across trials was
+<strong>0.539 s</strong>, meaning it took just over half a
+second for the controller to tell the fingers to fully
+close once it detected a squeeze.</p>
 <h3>Maintaining a signal for 60 seconds</h3>
 <p>One team member squeezed continuously for 60 seconds, three times. All three times, the hand stayed closed for the whole minute without reopening (3/3), meeting our target. Since only one person did this test, we don’t know how tiring it would be for others.</p>
 <h3>Grabbing different objects</h3>
@@ -443,7 +448,9 @@ hand to achieve its intended range of motion.</p>
     </tbody>
     <tfoot><tr><td colspan="3">All object trials</td><td class="num">16/24</td><td>5 of 8 objects held every time</td></tr></tfoot>
     </table></div><p>The hand held five of the eight objects every time and succeeded in 16 of 24 attempts overall (67%). The pencil slipped between the fingers, and the remote slipped unless we positioned it carefully. The fingers wrapped around the spray bottle, the heaviest object, but couldn’t lift it. Because the objects differed in weight, shape and texture, we couldn’t isolate the effect of weight on grip.</p>
-<figure class="media-figure" id="demo"><video controls playsinline class="video" preload="metadata" poster="videos/demo.jpg" src="videos/demo.mp4" aria-label="demo"></video><figcaption>Demonstration of the completed physical hand responding to forearm activation. See how the fingers move in our <a href="#mechanical-video">mechanical design video</a>. <a href="videos/demo.mp4">Open video</a></figcaption></figure><h3 id="discussion">Discussion of results</h3>
+<figure class="media-figure" id="demo"><video controls playsinline class="video" preload="metadata" poster="videos/demo.jpg" src="videos/demo.mp4" aria-label="demo"></video><figcaption>Demonstration of the completed physical hand responding to forearm activation. See how the fingers move in our <a href="#mechanical-video">mechanical design video</a>. <a href="videos/demo.mp4">Open video</a></figcaption>
+</figure>
+
 <h3 id="discussion">Discussion of results</h3>
 
 <p>Overall, we were successful in developing a low-cost
