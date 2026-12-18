@@ -343,11 +343,11 @@ pre{overflow:auto} .refs a{overflow-wrap:anywhere} .media-figure video{max-heigh
 <li>Open Tools → Serial Plotter to watch the signal, the two thresholds (on and off), the grip command and the commanded hand position live. Flex your hand to close the prosthetic and relax your hand to open it.</li>
 <li>To record data as a CSV file, use our <a href="#matlab-recording">MATLAB recorder</a>. Close Serial Monitor and Serial Plotter first, since only one program can use the port at a time. Choose a trial name and recording length, and keep notes of when the person was flexing and relaxing.</li>
 </ol><h4>Adjusting the thresholds for a new user</h4>
-<p>Automatic calibration adjusts each person’s signal range, but it does not choose the two thresholds for them. If the hand doesn’t behave as expected:</p>
-<ol><li>First rule out the electrodes. Check contact and placement, then press <code>c</code> to recalibrate.</li>
-<li>Watch several full flex/relax cycles in Serial Plotter. Check whether the hand closes when intended, stays closed during the hold, and reopens when relaxed.</li>
-<li>If the hand reopens during a squeeze, try a lower opening threshold. If it closes on its own while relaxed, try a higher closing threshold. If it won’t reopen, check whether the resting signal stays below the opening threshold.</li>
-<li>Change the values below in the sketch, upload with the electrodes disconnected, and recalibrate. Test each user again, and count unwanted opens and closes as well as successful ones.</li>
+<p>Although our software can automatically adjusts to a person’s signal range, our two thresholds may not work for everyone since these values were found using only three participants. If your finding that the hand doesn’t behave as expected, here are a few things to check:</p>
+<ol><li>First check the electrode contact and placement and press <code>c</code> to recalibrate the code.</li>
+<li>Watch several full flex/relax cycles in Serial Plotter and see if the hand closes when intended, stays closed during the hold, and reopens when relaxed.</li>
+<li>If the hand reopens during a squeeze try to use a lower opening threshold, and it if it closes while your hand is relaxed, try using a higher closing threshold. If it won’t reopen, check whether the resting signal stays below the opening threshold.</li>
+<li> To make these changes, you can change the values below in the arduino sketch, reopload it to your teensy, and recalibrate by following the steps on the screen. Test each user again, and count unwanted opens and closes as well as successful ones.</li>
 </ol><pre><code>// Final reported threshold settings (normalized 0–1)
 const float ON_THRESHOLD  = 0.15;
 const float OFF_THRESHOLD = 0.07;</code></pre><p>The goal is to clearly separate flexing from relaxing without false triggers (do not simply make the thresholds as low as possible).</p>
