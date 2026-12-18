@@ -352,7 +352,27 @@ const float ON_THRESHOLD  = 0.15;
 const float OFF_THRESHOLD = 0.07;</code></pre><p>The goal is to clearly separate flexing from relaxing without false triggers (do not simply  make the thresholds as low as possible).</p>
 <h3 id="mechanical-design">Mechanical design</h3>
 <h4>Tendon mechanism and motor selection</h4>
-<p>Like most low-cost 3D-printed hands, ours moves its fingers with tendons rather than motors at each joint. A fishing-line tendon along the palm side of a finger bends the joints when the servo pulls it, and elastic cord along the back returns the finger when tension is released<sup class="cite"><a href="#r43">[43]</a></sup>. Both our initial prototype and final hand were based on open-source CAD designs<sup class="cite"><a href="#r44">[44]</a>, <a href="#r45">[45]</a></sup>. We modified the printed wrist of the final hand to accommodate four SG90 servos, experimented with different motor configurations and tendon materials, and calibrated the servo travel. We originally planned one motor per digit to increase available tendon force; space and part availability led us to share one motor between the index and ring fingers, as described in our final assembly notes. The hand implements a single synchronized grab, not independent grip patterns.</p>
+<p>Like most low-cost 3D-printed hands, ours moves its fingers
+with tendons instead of motors in the joints. A string runs
+along the palm side of each finger, so when a motor winds it
+in, the tension bends every joint of that finger at once<sup
+class="cite"><a href="#r43">[43]</a></sup>. The elastic cord
+along the back of each finger returns it to its relaxed position
+when the tension is released. This design allows the motors to
+remain in the palm and forearm, minimizing the weight added
+to the fingers.</p>
+
+<p>We used an existing open-source CAD hand design from
+Thingiverse<sup class="cite"><a href="#r45">[45]</a></sup>.
+Once the CAD was printed, we manually modified the wrist
+component to hold all four motors. We originally planned to
+use an individual servo for each finger, allowing them to
+close independently. However, due to space constraints, a
+limited number of available servos, and the similar movement
+angles of the index and ring fingers, we decided to have
+both fingers share a single motor. This reduced the total
+number of servos needed to four while still allowing the
+hand to achieve its intended range of motion.</p>
 <p>The ideal tendon tension is F = τ/r, where τ is motor torque and r is the effective pulley radius. Using the SG90 rated stall torque of about 1.8 kgf·cm (0.18 N·m)<sup class="cite"><a href="#r46">[46]</a></sup> and an assumed 10 mm radius gives 18 N of ideal stall tension per motor. For a 160° rotation, tendon travel is rθ ≈ 28 mm. A smaller pulley increases tension but reduces travel. These estimates guided our choice, but we did not measure pulley radius or grip force directly and instead adjusted the elastic bands until we noticed each finger closing at similar rates.</p>
 <figure class="media-figure" id="mechanical-video"><video controls playsinline class="video" preload="metadata" poster="videos/mechanical-design.jpg" src="videos/mechanical-design.mp4" aria-label="mechanical design"></video><figcaption>Our mechanical design walkthrough shows how the servos pull the tendons, how the elastic cord opens the fingers, and where we added friction pads. We also explain how tendon tension and joint angles affect grip. <a href="videos/mechanical-design.mp4">Open video</a></figcaption></figure><h4 id="threading">Threading the tendons</h4>
 <div class="video-pair"><figure class="media-figure"><video class="video" playsinline controls preload="metadata" poster="videos/threading-finger.jpg" src="videos/threading-finger.mp4" aria-label="Threading one finger"></video><figcaption>Threading one finger. <a href="videos/threading-finger.mp4">Open video</a></figcaption></figure><figure class="media-figure"><video class="video" playsinline controls preload="metadata" poster="videos/threading-hand.jpg" src="videos/threading-hand.mp4" aria-label="Routing the tendons through the hand"></video><figcaption>Routing the tendons through the hand. <a href="videos/threading-hand.mp4">Open video</a></figcaption></figure></div>
